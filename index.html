@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Citrus House 3D — Interactive Move-In &amp; Furniture Planner</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Fullscreen 3D Canvas Container -->
+      <div id="viewport"></div>
+
+      <!-- 3D Projected Room Labels & Measurement Overlay -->
+      <div id="labels-layer"></div>
+
+      <!-- Top Floating Toolbar -->
+      <header id="topbar">
+        <div class="brand">
+          <div class="brand-badge">3D</div>
+          <div>
+            <h1>Citrus House Planner</h1>
+            <span class="subtitle">3 Bed • 2.5 Bath • ~1,370 sq ft • Interactive Move-In Studio</span>
+          </div>
+        </div>
+
+        <div class="toolbar-group" id="view-modes" title="Camera & Wall View">
+          <button class="tool-btn active" data-view="dollhouse">Dollhouse</button>
+          <button class="tool-btn" data-view="full">Full Walls</button>
+          <button class="tool-btn" data-view="blueprint">2D Plan</button>
+          <button class="tool-btn" data-view="walk">Walk Inside</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="tool-btn" id="btn-measure" title="Tape Measure (M)">📏 Measure</button>
+          <button class="tool-btn active" id="btn-labels" title="Toggle Room Labels">🏷 Labels</button>
+          <button class="tool-btn active" id="btn-grid" title="Toggle 1ft Floor Grid">⊞ Grid</button>
+          <select id="snap-select" class="tool-select" title="Drag Snap Increment">
+            <option value="0.5" selected>Snap: 6"</option>
+            <option value="1">Snap: 1 ft</option>
+            <option value="0.25">Snap: 3"</option>
+            <option value="0">Snap: Free</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="tool-btn" id="btn-undo" title="Undo (Ctrl+Z)">↩</button>
+          <button class="tool-btn" id="btn-redo" title="Redo (Ctrl+Y)">↪</button>
+          <button class="tool-btn accent" id="btn-share" title="Copy shareable link with your current layout">🔗 Share Link</button>
+          <button class="tool-btn" id="btn-photo" title="Download PNG snapshot">📷 Photo</button>
+        </div>
+      </header>
+
+      <!-- Room Quick-Jump Bar (Bottom Center) -->
+      <nav id="room-bar"></nav>
+
+      <!-- Left Panel: Furniture Catalog & Presets -->
+      <aside id="left-panel">
+        <div class="panel-header">
+          <h2>Furniture &amp; Staging</h2>
+          <button id="toggle-left" class="icon-btn" title="Collapse Panel">◀</button>
+        </div>
+
+        <div class="preset-row">
+          <button class="chip-btn" id="preset-suggested">✨ Suggested Layout</button>
+          <button class="chip-btn" id="preset-empty">🧹 Empty House</button>
+        </div>
+
+        <div class="cat-tabs" id="cat-tabs"></div>
+        <div class="catalog-search-wrap">
+          <input id="catalog-search" type="text" placeholder="Search sofa, bed, desk, fridge..." />
+        </div>
+
+        <div id="catalog-list" class="catalog-list"></div>
+
+        <!-- Custom Piece Builder -->
+        <details class="custom-builder">
+          <summary>＋ Custom Furniture (Exact Inches)</summary>
+          <div class="custom-form">
+            <input id="custom-name" type="text" placeholder="Name (e.g. Amanda's Vanity)" />
+            <div class="dim-row">
+              <label>W"<input id="custom-w" type="number" value="48" min="6" max="200" /></label>
+              <label>D"<input id="custom-d" type="number" value="24" min="6" max="200" /></label>
+              <label>H"<input id="custom-h" type="number" value="30" min="1" max="96" /></label>
+            </div>
+            <div class="color-add-row">
+              <input id="custom-color" type="color" value="#7c6354" />
+              <button id="btn-add-custom" class="primary-btn">Add to House</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="io-footer">
+          <button class="ghost-btn" id="btn-export-json">Export JSON</button>
+          <label class="ghost-btn file-label">
+            Import JSON
+            <input id="input-import-json" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </aside>
+
+      <!-- Collapsed Left Re-open Button -->
+      <button id="reopen-left" class="floating-open-btn hidden">🛋 Furniture</button>
+
+      <!-- Right Panel: Selected Furniture Inspector -->
+      <aside id="inspector" class="hidden">
+        <div class="panel-header">
+          <h2>Selected Piece</h2>
+          <button id="btn-close-inspector" class="icon-btn">✕</button>
+        </div>
+
+        <div class="inspector-body">
+          <div id="collision-banner" class="collision-banner hidden">
+            ⚠ Overlapping wall or another piece
+          </div>
+
+          <label class="field-label">
+            Label
+            <input id="insp-name" type="text" />
+          </label>
+
+          <div class="scale-group">
+            <div class="scale-header">
+              <span>Size</span>
+              <span id="insp-scale-label" class="scale-val">100%</span>
+            </div>
+            <input id="insp-scale" type="range" min="25" max="200" step="5" value="100" />
+            <div class="scale-ticks">
+              <button class="tiny-btn" data-scale="50">50%</button>
+              <button class="tiny-btn" data-scale="75">75%</button>
+              <button class="tiny-btn" data-scale="100">100%</button>
+              <button class="tiny-btn" data-scale="125">125%</button>
+              <button class="tiny-btn" data-scale="150">150%</button>
+            </div>
+          </div>
+
+          <div class="color-row">
+            <span>Color / Finish</span>
+            <input id="insp-color" type="color" />
+          </div>
+
+          <div class="rotate-group">
+            <span>Rotate (R / Shift+R)</span>
+            <div class="rotate-btns">
+              <button class="small-btn" data-rot="-90">-90°</button>
+              <button class="small-btn" data-rot="-15">-15°</button>
+              <button class="small-btn" data-rot="15">+15°</button>
+              <button class="small-btn" data-rot="90">+90°</button>
+            </div>
+          </div>
+
+          <div class="clearance-box" id="clearance-box"></div>
+
+          <div class="inspector-actions">
+            <button id="btn-duplicate" class="secondary-btn">⧉ Duplicate</button>
+            <button id="btn-delete" class="danger-btn">🗑 Delete</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Walk Mode / Measure Mode Floating Hint -->
+      <div id="mode-banner" class="mode-banner hidden"></div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
