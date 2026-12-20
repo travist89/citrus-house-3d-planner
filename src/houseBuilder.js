@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  HOUSE_SCALE,
   ROOMS,
   WALLS,
   WALL_HEIGHT,
@@ -76,11 +77,11 @@ export function buildHouseScene(scene) {
   houseGroup.add(exteriorGroup);
 
   // Main grass yard plane
-  const grassGeo = new THREE.PlaneGeometry(140, 120);
-  const grassMat = new THREE.MeshStandardMaterial({ map: createGrassTexture(22, 20), roughness: 0.96 });
+  const grassGeo = new THREE.PlaneGeometry(180, 170);
+  const grassMat = new THREE.MeshStandardMaterial({ map: createGrassTexture(28, 26), roughness: 0.96 });
   const grass = new THREE.Mesh(grassGeo, grassMat);
   grass.rotation.x = -Math.PI / 2;
-  grass.position.set(0, -0.22, 0);
+  grass.position.set(0, -0.22, -16);
   grass.receiveShadow = true;
   exteriorGroup.add(grass);
 
@@ -94,10 +95,10 @@ export function buildHouseScene(scene) {
   exteriorGroup.add(slab);
 
   const bumpSlab = new THREE.Mesh(
-    new THREE.BoxGeometry(27.6, 0.22, 3.8),
+    new THREE.BoxGeometry(9.8, 0.22, 3.8),
     mats.concrete
   );
-  bumpSlab.position.set(11.5, -0.11, -15.8);
+  bumpSlab.position.set(2.75, -0.11, -15.8);
   bumpSlab.receiveShadow = true;
   exteriorGroup.add(bumpSlab);
 
@@ -120,6 +121,24 @@ export function buildHouseScene(scene) {
     fullWallParts.push(pillar);
   });
 
+  // Covered Front Porch Roof Overhang (rests cleanly on the 4 brick porch pillars in Full Walls & Walk modes!)
+  const frontPorchRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(50.0, 0.55, 6.8),
+    mats.roofGrey
+  );
+  frontPorchRoof.position.set(0.5, 8.45, 17.2);
+  frontPorchRoof.castShadow = true;
+  frontPorchRoof.receiveShadow = true;
+  exteriorGroup.add(frontPorchRoof);
+  fullWallParts.push(frontPorchRoof);
+
+  const frontPorchBeam = new THREE.Mesh(
+    new THREE.BoxGeometry(49.6, 0.5, 0.45),
+    mats.trimWhite
+  );
+  frontPorchBeam.position.set(0.5, 7.95, 19.4);
+  exteriorGroup.add(frontPorchBeam);
+  fullWallParts.push(frontPorchBeam);
   // Front Brick Walkway leading straight from Front Door (x = -2) to street (matching Zillow front photo!)
   const frontWalk = new THREE.Mesh(
     new THREE.BoxGeometry(4.2, 0.14, 16),
@@ -129,40 +148,40 @@ export function buildHouseScene(scene) {
   frontWalk.receiveShadow = true;
   exteriorGroup.add(frontWalk);
 
-  // Iconic big front-yard shade tree on raised mulch/dirt mound (in front of Office / Bed 2, from Zillow photo #1!)
-  const treeMound = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.8, 5.4, 1.1, 20),
-    new THREE.MeshStandardMaterial({ color: 0x5d4a3a, roughness: 0.96 })
-  );
-  treeMound.position.set(11.5, 0.3, 25.5);
+  // Iconic big front-yard shade tree centered on raised root dirt mound (planted high -> exposed root mound from Zillow photo #1!)
+  const moundMat = new THREE.MeshStandardMaterial({ color: 0x5a4636, roughness: 0.96 });
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0x4b382a, roughness: 0.92 });
+  const treeMound = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6.2, 1.35, 24), moundMat);
+  treeMound.position.set(11.5, 0.42, 25.5);
+  treeMound.receiveShadow = true;
   exteriorGroup.add(treeMound);
-  const treeTrunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.65, 0.95, 7.5, 12),
-    new THREE.MeshStandardMaterial({ color: 0x4e3b2c, roughness: 0.92 })
-  );
-  treeTrunk.position.set(11.5, 4.2, 25.5);
-  treeTrunk.castShadow = true;
-  exteriorGroup.add(treeTrunk);
-  fullWallParts.push(treeTrunk);
-  const canopyMat = new THREE.MeshStandardMaterial({ color: 0x2e5e2b, roughness: 0.85 });
-  [[0, 9.5, 0, 5.2], [-3.2, 8.4, 1.4, 3.8], [3.4, 8.6, -1.2, 4.0], [0.5, 11.4, -0.8, 3.6]].forEach(([cx, cy, cz, r]) => {
-    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), canopyMat);
-    puff.position.set(11.5 + cx, cy, 25.5 + cz);
-    puff.castShadow = true;
-    exteriorGroup.add(puff);
-    fullWallParts.push(puff);
-  });
 
-  // Concrete Driveway on the SOUTH side (+X), butted right against Bedroom 2 & extending all the way along bumped-out Bedroom 3 to z = -17.5!
+  // Centered tree trunk + flared surface roots radiating into the mound
+  const treeTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.25, 11.2, 14), barkMat);
+  treeTrunk.position.set(11.5, 6.2, 25.5);
+  treeTrunk.castShadow = true;
+  treeTrunk.receiveShadow = true;
+  exteriorGroup.add(treeTrunk);
+  for (let r = 0; r < 6; r++) {
+    const a = (r / 6) * Math.PI * 2 + 0.3;
+    const root = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.42, 3.6, 8), barkMat);
+    root.position.set(11.5 + Math.cos(a) * 1.9, 0.95, 25.5 + Math.sin(a) * 1.9);
+    root.rotation.z = Math.cos(a) * 1.15;
+    root.rotation.x = -Math.sin(a) * 1.15;
+    root.castShadow = true;
+    exteriorGroup.add(root);
+  }
+
+  // Massive Double-Wide Concrete Driveway on the SOUTH side (+X), 28 ft wide!
   const driveway = new THREE.Mesh(
-    new THREE.BoxGeometry(14.5, 0.16, 53.5),
+    new THREE.BoxGeometry(28.0, 0.16, 50.0),
     mats.concrete
   );
-  driveway.position.set(32.5, -0.13, 9.25); // x: 25.25..39.75, z: -17.5..+36
+  driveway.position.set(39.25, -0.13, 11.0); // x: 25.25..53.25, z: -14.0..+36.0
   driveway.receiveShadow = true;
   exteriorGroup.add(driveway);
 
-  // Back Covered Brick Patio (East/Back side, z = -24.5 to -14, wrapping around the 3.5ft bump-out!)
+  // Back Covered Brick Patio (East/Back side, z = -24.5 to -14, covering the patio dining table!)
   const backPatio = new THREE.Mesh(
     new THREE.BoxGeometry(47.5, 0.2, 10.5),
     new THREE.MeshStandardMaterial({ map: createBrickTexture(12, 3.5), roughness: 0.88 })
@@ -170,6 +189,25 @@ export function buildHouseScene(scene) {
   backPatio.position.set(-0.25, -0.1, -19.25);
   backPatio.receiveShadow = true;
   exteriorGroup.add(backPatio);
+
+  // Covered Back Patio Roof Overhang + White Beam (part of the roof, visible in Full Walls & Walk modes!)
+  const backPatioRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(48.0, 0.5, 10.8),
+    mats.roofGrey
+  );
+  backPatioRoof.position.set(-0.25, 8.35, -19.3);
+  backPatioRoof.castShadow = true;
+  backPatioRoof.receiveShadow = true;
+  exteriorGroup.add(backPatioRoof);
+  fullWallParts.push(backPatioRoof);
+
+  const backPatioBeam = new THREE.Mesh(
+    new THREE.BoxGeometry(47.6, 0.45, 0.4),
+    mats.trimWhite
+  );
+  backPatioBeam.position.set(-0.25, 7.9, -24.1);
+  exteriorGroup.add(backPatioBeam);
+  fullWallParts.push(backPatioBeam);
 
   // White patio support posts along outer edge of covered patio (z = -24.1)
   [-12, 2, 16].forEach((px) => {
@@ -180,24 +218,24 @@ export function buildHouseScene(scene) {
     fullWallParts.push(post);
   });
 
-  // Backyard Brick Pathway (rotated 90°: connects straight from BBQ/Patio at z = -24.5 to Red Gate at z = -34 along x = -1.5!)
+  // Backyard Brick Pathway (connects straight from patio at z = -24.2 all the way to pushed-back Red Gate at z = -44 along x = -1.5!)
   const poolPath = new THREE.Mesh(
-    new THREE.BoxGeometry(3.8, 0.14, 11.2),
-    new THREE.MeshStandardMaterial({ map: createBrickTexture(1.6, 4.5), roughness: 0.88 })
+    new THREE.BoxGeometry(3.8, 0.14, 21.0),
+    new THREE.MeshStandardMaterial({ map: createBrickTexture(1.6, 8), roughness: 0.88 })
   );
-  poolPath.position.set(-1.5, -0.14, -29.8); // connects flush from z = -24.2 (patio) to z = -35.4 (through red gate!)
+  poolPath.position.set(-1.5, -0.14, -34.7);
   poolPath.receiveShadow = true;
   exteriorGroup.add(poolPath);
 
-  // Backyard Red Wood Fence split cleanly around the Red Gate lined up with the brick pathway (x = -3.6..+0.6)!
+  // Backyard Red Wood Fence pushed back to z = -44 for a much bigger backyard lawn!
   const fenceRedLeft = new THREE.Mesh(new THREE.BoxGeometry(22.4, 5.5, 0.35), mats.redFence);
-  fenceRedLeft.position.set(-14.8, 2.55, -34); // x: -26..-3.6
+  fenceRedLeft.position.set(-14.8, 2.55, -44); // x: -26..-3.6
   fenceRedLeft.castShadow = true;
   exteriorGroup.add(fenceRedLeft);
 
-  // Red Gate Door lined up directly with the brick pathway (hinged at x = +0.6, swung open slightly)
+  // Red Gate Door lined up directly with the brick pathway at z = -44
   const gatePivot = new THREE.Group();
-  gatePivot.position.set(0.6, 0, -34);
+  gatePivot.position.set(0.6, 0, -44);
   gatePivot.rotation.y = 0.72;
   const fenceGate = new THREE.Mesh(new THREE.BoxGeometry(4.0, 5.5, 0.25), mats.redFence);
   fenceGate.position.set(-2.0, 2.55, 0);
@@ -205,49 +243,72 @@ export function buildHouseScene(scene) {
   gatePivot.add(fenceGate);
   exteriorGroup.add(gatePivot);
 
-  // Red fence continuing briefly right of gate (x = +0.6..+4.8) then Green Privacy Fence stopping clear of kidney pool (x = +4.8..+11.5)
   const fenceRedRight = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.5, 0.35), mats.redFence);
-  fenceRedRight.position.set(2.7, 2.55, -34);
+  fenceRedRight.position.set(2.7, 2.55, -44);
   fenceRedRight.castShadow = true;
   exteriorGroup.add(fenceRedRight);
 
   const fenceGreen = new THREE.Mesh(new THREE.BoxGeometry(6.8, 5.5, 0.35), mats.greenFence);
-  fenceGreen.position.set(8.2, 2.55, -34); // stops at x = +11.6, well clear of kidney-bean pool!
+  fenceGreen.position.set(8.2, 2.55, -44);
   exteriorGroup.add(fenceGreen);
 
-  // Fence separating the South Driveway from the Backyard: starts right at the bumped-out top wall of Bedroom 3 (x = +25, z = -17.5)!
-  const fenceDrivewayBack = new THREE.Mesh(new THREE.BoxGeometry(15.2, 5.5, 0.35), mats.redFence);
-  fenceDrivewayBack.position.set(32.6, 2.55, -17.5); // x: +25..+40.2, parallel to the Bed 2/Bed 3 divider wall!
+  // Fence turning 90° EAST (-Z) from x = 11.6, z = -44 back to z = -66, fencing off the separate mother-in-law back house (ADU) from the pool!
+  const fenceBackHousePartition = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 22.4), mats.greenFence);
+  fenceBackHousePartition.position.set(11.6, 2.55, -55.0);
+  fenceBackHousePartition.castShadow = true;
+  exteriorGroup.add(fenceBackHousePartition);
+
+  // Separate Mother-in-Law Back House (ADU) inside the fenced-off NE corner (visible in Google Earth & walkthrough video!)
+  const aduGroup = new THREE.Group();
+  aduGroup.position.set(-10.5, 0, -56.5);
+  const aduBody = new THREE.Mesh(new THREE.BoxGeometry(22, 8.5, 15), mats.extStucco);
+  aduBody.position.y = 4.25;
+  aduBody.castShadow = true;
+  aduBody.receiveShadow = true;
+  aduGroup.add(aduBody);
+  const aduRoof = new THREE.Mesh(new THREE.ConeGeometry(16.2, 4.2, 4), mats.roofGrey);
+  aduRoof.rotation.y = Math.PI / 4;
+  aduRoof.scale.set(1.05, 1, 0.72);
+  aduRoof.position.y = 10.6;
+  aduRoof.castShadow = true;
+  aduGroup.add(aduRoof);
+  exteriorGroup.add(aduGroup);
+
+  // Fence separating the massive South Driveway from the Backyard: starts at top wall of Bedroom 3 (x = +25, z = -14.0)!
+  const fenceDrivewayBack = new THREE.Mesh(new THREE.BoxGeometry(28.5, 5.5, 0.35), mats.redFence);
+  fenceDrivewayBack.position.set(39.25, 2.55, -14.0);
   fenceDrivewayBack.castShadow = true;
   exteriorGroup.add(fenceDrivewayBack);
 
-  // South outer backyard fence enclosing the pool yard (x = +40, z = -44..-17.5)
-  const fenceSouthBackyard = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 26.8), mats.greenFence);
-  fenceSouthBackyard.position.set(40.0, 2.55, -30.75);
+  // South outer backyard fence enclosing the wider pool yard (x = +53.5, z = -66..-14)
+  const fenceSouthBackyard = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 52.2), mats.greenFence);
+  fenceSouthBackyard.position.set(53.5, 2.55, -40.0);
   exteriorGroup.add(fenceSouthBackyard);
 
-  // Perimeter fence well BEHIND the pool (never touching pool!)
-  const fenceBackPool = new THREE.Mesh(new THREE.BoxGeometry(28.8, 5.5, 0.35), mats.greenFence);
-  fenceBackPool.position.set(25.8, 2.55, -44);
+  // Perimeter fence well BEHIND the pool (z = -66, connecting from ADU partition x = 11.6 to south fence x = 53.5)
+  const fenceBackPool = new THREE.Mesh(new THREE.BoxGeometry(42.2, 5.5, 0.35), mats.greenFence);
+  fenceBackPool.position.set(32.55, 2.55, -66);
   exteriorGroup.add(fenceBackPool);
 
-  const fenceWest = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 22), mats.greenFence);
-  fenceWest.position.set(-26, 2.55, -23.2);
+  const fenceWest = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.5, 32), mats.greenFence);
+  fenceWest.position.set(-26, 2.55, -28.2);
   exteriorGroup.add(fenceWest);
 
-  // Storage Shed in NW corner of backyard (seen out French doors & laundry window!)
+  // Storage Shed in NW corner of larger backyard (just in front of pushed-back red fence)
   const shed = new THREE.Mesh(new THREE.BoxGeometry(7, 7.2, 6), mats.shedWall);
-  shed.position.set(-21.5, 3.4, -30.5);
+  shed.position.set(-21.5, 3.4, -40.5);
   shed.castShadow = true;
   exteriorGroup.add(shed);
   const shedRoof = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.4, 6.6), mats.roofGrey);
-  shedRoof.position.set(-21.5, 7.1, -30.5);
+  shedRoof.position.set(-21.5, 7.1, -40.5);
   shedRoof.rotation.x = 0.08;
   exteriorGroup.add(shedRoof);
 
-  // Shared Kidney-Bean Swimming Pool (North-East, completely clear of all fences!)
+  // Shared Kidney-Bean Swimming Pool: moved West (+10 -> -43.5) & South (+10 -> +34.0), rotated 90°, enlarged 1.22x to match Google Earth!
   const poolGroup = buildKidneyPool(mats);
-  poolGroup.position.set(23.5, 0, -33.5);
+  poolGroup.position.set(34.0, 0, -43.5);
+  poolGroup.rotation.y = Math.PI / 2;
+  poolGroup.scale.set(1.22, 1, 1.22);
   exteriorGroup.add(poolGroup);
 
   // ================= 2. ROOM FLOORS =================
@@ -301,12 +362,6 @@ export function buildHouseScene(scene) {
   pantryFloor.rotation.x = -Math.PI / 2;
   pantryFloor.position.set(1.25, 0.011, -5.6);
   houseGroup.add(pantryFloor);
-
-  // Bath 2 NW stall shower alcove floor strip in the bump-out (x = 7.5..9.0, z = -17.5..-13.7)
-  const bath2AlcoveFloor = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 3.9), floorMats.bathTile);
-  bath2AlcoveFloor.rotation.x = -Math.PI / 2;
-  bath2AlcoveFloor.position.set(8.25, 0.011, -15.6);
-  houseGroup.add(bath2AlcoveFloor);
 
   // ================= 3. WALLS, WINDOWS, DOORS, BASEBOARDS =================
   const wallsGroup = new THREE.Group();
@@ -637,31 +692,25 @@ export function buildHouseScene(scene) {
   fixturesGroup.add(roundMirror);
   fullWallParts.push(roundMirror);
 
-  // --- D. SPACIOUS HALL BATH 1 (x = 2.5..9.0, z = -13.7..-4) ---
-  // Toilet on North wall (x = 3.55, z = -7.8)
+  // --- D. SPACIOUS HALL BATH 1 (rectangular: x = 2.5..8.5, z = -13.7..-4) ---
   buildToilet(fixturesGroup, 3.55, -7.8, Math.PI / 2, mats, wallColliders);
-  // Spacious walk-in glass-enclosed tiled shower along back wall (x = 4.6..8.7, z = -13.4..-9.8)
-  addBox(6.65, 0.15, -11.6, 4.1, 0.3, 3.6, mats.whiteAppliance, true);
-  addBox(6.65, 3.5, -9.8, 4.1, 6.6, 0.08, mats.glass, false, true);
-  addBox(4.6, 3.5, -11.6, 0.08, 6.6, 3.6, mats.glass, false, true);
-  // Full honey-oak vanity & white sink on South wall (x = 7.9, z = -6.2)
-  addBox(7.9, 1.45, -6.2, 1.75, 2.9, 3.2, mats.oakCabinet, true);
-  addBox(7.85, 2.96, -6.2, 1.85, 0.14, 3.3, mats.whiteAppliance);
+  addBox(6.35, 0.15, -11.6, 3.8, 0.3, 3.6, mats.whiteAppliance, true);
+  addBox(6.35, 3.5, -9.8, 3.8, 6.6, 0.08, mats.glass, false, true);
+  addBox(4.45, 3.5, -11.6, 0.08, 6.6, 3.6, mats.glass, false, true);
+  addBox(7.45, 1.45, -6.2, 1.75, 2.9, 3.0, mats.oakCabinet, true);
+  addBox(7.4, 2.96, -6.2, 1.85, 0.14, 3.1, mats.whiteAppliance);
 
-  // --- E. BATHROOM 2 (Full Tub + Separate Stall Shower in bump-out, x = 9.0..14.5 + alcove x = 7.5..10.8, z = -17.5..-4) ---
-  // White soaking tub along North wall (x = 9.3..11.5, z = -11.4..-6.2)
-  addBox(10.35, 0.85, -8.8, 2.2, 1.7, 5.2, mats.whiteAppliance, true);
-  addBox(10.35, 1.72, -8.8, 1.7, 0.06, 4.4, mats.concrete);
-  addBox(9.25, 4.2, -8.8, 0.1, 5.2, 5.2, mats.brownBathTile, false, true);
-  // Separate white stall shower in bumped-out alcove (x = 7.8..10.8, z = -17.2..-13.9)
-  addBox(9.3, 0.18, -15.55, 3.0, 0.35, 3.3, mats.whiteAppliance, true);
-  addBox(10.85, 3.4, -15.55, 0.18, 6.8, 3.3, mats.wallWhite, true, true);
-  // Toilet under high back window (x = 12.7, z = -16.1)
-  buildToilet(fixturesGroup, 12.7, -16.1, 0, mats, wallColliders);
-  // Oak vanity w/ curved white sink & green tile backsplash on South wall (x = 13.5, z = -9.6)
-  addBox(13.55, 1.45, -9.6, 1.65, 2.9, 3.4, mats.oakCabinet, true);
-  addBox(13.5, 2.98, -9.6, 1.78, 0.16, 3.5, mats.whiteAppliance);
-  addBox(14.25, 3.35, -9.6, 0.1, 0.65, 3.5, mats.greenTile);
+  // --- E. RECTANGULAR FULL BATH 2 (matching Hall Bath 1 size: x = 8.5..14.5, z = -14..-4) ---
+  addBox(9.85, 0.85, -7.2, 2.2, 1.7, 4.8, mats.whiteAppliance, true);
+  addBox(9.85, 1.72, -7.2, 1.7, 0.06, 4.1, mats.concrete);
+  addBox(8.75, 4.2, -7.2, 0.1, 5.2, 4.8, mats.brownBathTile, false, true);
+  // Separate white stall shower cleanly inside rectangular Bath 2 (x = 8.8..11.3, z = -13.7..-10.2)
+  addBox(10.05, 0.18, -11.95, 2.5, 0.35, 3.3, mats.whiteAppliance, true);
+  addBox(11.3, 3.4, -11.95, 0.18, 6.8, 3.3, mats.wallWhite, true, true);
+  buildToilet(fixturesGroup, 12.8, -12.7, 0, mats, wallColliders);
+  addBox(13.55, 1.45, -8.4, 1.65, 2.9, 3.0, mats.oakCabinet, true);
+  addBox(13.5, 2.98, -8.4, 1.78, 0.16, 3.1, mats.whiteAppliance);
+  addBox(14.25, 3.35, -8.4, 0.1, 0.65, 3.1, mats.greenTile);
 
   // --- F. BEDROOM 2 BUILT-IN OPEN CLOSET (West wall of Bed 2, x = 10.7..12.8, z = 4.2..12.8) ---
   // Central 4-drawer white tower + dual hanging rods (iconic from 1:52 in video!)
@@ -685,15 +734,14 @@ export function buildHouseScene(scene) {
   addBox(11.65, 4.1, 4.2, 2.0, 8.2, 0.3, mats.wallBeige, true, true);
   addBox(11.65, 4.1, 12.8, 2.0, 8.2, 0.3, mats.wallBeige, true, true);
 
-  // --- G. BEDROOM 3 BUILT-IN WHITE BOOKCASE + CLOSET ALCOVE (North wall of Bed 3, x = 14.8..16.6, z = -16.8..-6.2) ---
-  addBox(15.65, 4.1, -11.5, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
-  addBox(15.65, 4.1, -6.2, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
-  addBox(15.65, 4.1, -16.8, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
+  // --- G. BEDROOM 3 BUILT-IN WHITE BOOKCASE + CLOSET ALCOVE (North wall of Bed 3, x = 14.8..16.6, z = -13.5..-5.2) ---
+  addBox(15.65, 4.1, -9.2, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
+  addBox(15.65, 4.1, -5.2, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
+  addBox(15.65, 4.1, -13.4, 1.8, 8.2, 0.25, mats.wallWhite, true, true);
   [1.2, 2.7, 4.2, 5.7].forEach((sy) => {
-    addBox(15.65, sy, -14.15, 1.7, 0.14, 5.2, mats.wallWhite, false, sy > CUTAWAY_H);
+    addBox(15.65, sy, -11.3, 1.7, 0.14, 3.9, mats.wallWhite, false, sy > CUTAWAY_H);
   });
-  // Raised floor shelf in closet alcove
-  addBox(15.65, 0.25, -8.85, 1.7, 0.5, 5.1, mats.wallWhite, true);
+  addBox(15.65, 0.25, -7.2, 1.7, 0.5, 3.8, mats.wallWhite, true);
 
   // --- H. LIVING ROOM SW CABLE / COAX OUTLET MARKER (great reference for TV placement!) ---
   const coax = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.35), mats.blackAppliance);
@@ -727,14 +775,26 @@ export function buildHouseScene(scene) {
     exteriorGroup.visible = mode !== 'blueprint';
   }
 
+  // Scale house footprint & colliders uniformly by HOUSE_SCALE (1.12x to match Google Earth 19.19m x 12.95m!)
+  houseGroup.scale.set(HOUSE_SCALE, 1, HOUSE_SCALE);
+  wallColliders.forEach((wc) => {
+    wc.minX *= HOUSE_SCALE;
+    wc.maxX *= HOUSE_SCALE;
+    wc.minZ *= HOUSE_SCALE;
+    wc.maxZ *= HOUSE_SCALE;
+  });
+
   // Default to cutaway so interior is immediately clear and inviting
   setWallMode('cutaway');
 
   return {
     houseGroup,
+    exteriorGroup,
     gridHelper,
     wallColliders,
     setWallMode,
+    grassMesh: grass,
+    poolWaterMesh: poolGroup.userData.waterMesh || null,
   };
 }
 
@@ -788,6 +848,7 @@ function buildKidneyPool(mats) {
   water.rotation.x = Math.PI / 2;
   water.position.y = -0.01;
   g.add(water);
+  g.userData.waterMesh = water;
 
   // Submerged shallow-end entry steps (matching Zillow photo #6!)
   const stepMat = new THREE.MeshStandardMaterial({ color: 0x7fd4ec, roughness: 0.35 });

@@ -161,6 +161,57 @@
       <!-- Walk Mode / Measure Mode Floating Hint -->
       <div id="mode-banner" class="mode-banner hidden"></div>
 
+      <!-- Seasonal Theme, Flora Prototypes & Day/Night Menu (Bottom Right) -->
+      <div id="season-panel" class="season-panel">
+        <button id="season-toggle-btn" class="season-toggle-btn" title="Switch Flora Prototypes, Day/Night Cycle, Weather & Seasons">
+          <span id="season-active-emoji">☀️</span>
+          <span id="season-active-label">Summer • 2:00 PM</span>
+          <span class="season-caret">▴</span>
+        </button>
+        <div id="season-menu" class="season-menu">
+          <div class="time-header">
+            <span class="season-menu-title">Sun / Moon Time</span>
+            <span id="time-readout" class="scale-val">2:00 PM</span>
+          </div>
+          <input id="time-slider" type="range" min="0" max="24" step="0.1" value="14" />
+          <div class="time-presets">
+            <button class="tiny-btn" data-hour="6.2">Dawn</button>
+            <button class="tiny-btn" data-hour="12.5">Noon</button>
+            <button class="tiny-btn" data-hour="18.2">Sunset</button>
+            <button class="tiny-btn" data-hour="22.5">Night</button>
+            <button class="tiny-btn" id="btn-day-cycle" title="Auto-advance 24h cycle">▶</button>
+          </div>
+
+          <div class="season-divider"></div>
+          <div class="season-menu-title">Weather</div>
+          <div id="weather-buttons" class="weather-buttons">
+            <button class="tiny-btn active" data-weather="clear">☀️ Clear</button>
+            <button class="tiny-btn" data-weather="cloudy">☁️ Cloudy</button>
+            <button class="tiny-btn" data-weather="rain">🌧 Rain</button>
+            <button class="tiny-btn" data-weather="fog">🌫 Fog</button>
+            <button class="tiny-btn" data-weather="storm">⛈ Storm</button>
+            <button class="tiny-btn" data-weather="snow">❄️ Snow</button>
+          </div>
+
+          <div class="season-divider"></div>
+          <div class="season-menu-title">Chico Seasons &amp; Holidays</div>
+          <div id="season-buttons" class="season-buttons"></div>
+          <div class="season-divider"></div>
+          <label class="season-check">
+            <input type="checkbox" id="toggle-cars" checked />
+            <span>Driveway Cars (BRZ • Camry • Outback)</span>
+          </label>
+          <label class="season-check">
+            <input type="checkbox" id="toggle-trees" checked />
+            <span>Yard Flora &amp; Trees</span>
+          </label>
+          <label class="season-check">
+            <input type="checkbox" id="toggle-particles" checked />
+            <span>Weather / Seasonal Particles</span>
+          </label>
+        </div>
+      </div>
+
       <!-- Toast Notification -->
       <div id="toast" class="toast hidden"></div>
     </div>

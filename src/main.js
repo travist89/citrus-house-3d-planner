@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { ROOMS, CAMERA_PRESETS } from './houseData.js';
+import { HOUSE_SCALE, ROOMS, CAMERA_PRESETS } from './houseData.js';
 import { buildHouseScene } from './houseBuilder.js';
 import { FURNITURE_CATALOG, CATEGORIES, createFurnitureMesh } from './furnitureCatalog.js';
 import {
@@ -9,8 +9,14 @@ import {
   encodeLayoutToHash,
   decodeLayoutFromHash,
 } from './presets.js';
+import { createExteriorLandscape } from './exteriorLandscape.js';
+import { createDrivewayCars } from './drivewayCars.js';
+import { THEMES, applyAtmosphere, createSeasonParticles } from './themes/seasonalLighting.js';
+import { createHolidayDecor } from './themes/holidayDecor.js';
+import { createPoolPartyDecor } from './themes/poolPartyTheme.js';
+import * as ChicoRealism from './prototypes/proto1.js';
 
-const STORAGE_KEY = 'citrus_house_3d_layout_v3';
+const STORAGE_KEY = 'citrus_house_3d_layout_v4';
 
 // ================= THREE.JS SCENE SETUP =================
 const viewport = document.getElementById('viewport');
@@ -62,7 +68,24 @@ fillLight.position.set(30, 26, -24);
 scene.add(fillLight);
 
 // Build House Architecture
-const { gridHelper, wallColliders, setWallMode } = buildHouseScene(scene);
+const { exteriorGroup, gridHelper, wallColliders, setWallMode, grassMesh, poolWaterMesh } = buildHouseScene(scene);
+
+// Attach Chico Yard Landscape, Driveway Cars, Seasonal Particles & Holiday/Pool Party Decor
+const exteriorLandscape = createExteriorLandscape();
+exteriorGroup.add(exteriorLandscape.group);
+
+const drivewayCars = createDrivewayCars();
+exteriorGroup.add(drivewayCars.group);
+
+const holidayDecor = createHolidayDecor();
+exteriorGroup.add(holidayDecor.group);
+
+const poolPartyDecor = createPoolPartyDecor();
+exteriorGroup.add(poolPartyDecor.group);
+
+const seasonParticles = createSeasonParticles(scene);
+let particlesEnabled = true;
+let activeThemeId = 'summer';
 
 // ================= APPLICATION STATE =================
 const furnitureRoot = new THREE.Group();
@@ -122,11 +145,15 @@ function formatFeetInches(ft) {
 }
 
 function findRoomAt(x, z) {
+  const ux = x / HOUSE_SCALE;
+  const uz = z / HOUSE_SCALE;
   for (const r of ROOMS) {
-    if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return r;
+    if (ux >= r.x && ux <= r.x + r.w && uz >= r.z && uz <= r.z + r.d) {
+      return { ...r, x: r.x * HOUSE_SCALE, z: r.z * HOUSE_SCALE, w: r.w * HOUSE_SCALE, d: r.d * HOUSE_SCALE };
+    }
   }
-  if (z < -14) return { name: 'Backyard / Patio' };
-  if (z > 14) return { name: 'Front Porch / Yard' };
+  if (uz < -14) return { name: 'Backyard / Patio' };
+  if (uz > 14) return { name: 'Front Porch / Yard' };
   return { name: 'Exterior' };
 }
 
@@ -343,8 +370,10 @@ function rotateSelected(deg) {
 const roomLabelEls = ROOMS.map((r) => {
   const el = document.createElement('div');
   el.className = 'room-label';
-  const area = Math.round(r.w * r.d);
-  el.innerHTML = `<div class="rl-name">${r.name}</div><div class="rl-dim">${r.w}' × ${r.d}' (${area} sq ft)</div>`;
+  const sw = Math.round(r.w * HOUSE_SCALE * 10) / 10;
+  const sd = Math.round(r.d * HOUSE_SCALE * 10) / 10;
+  const area = Math.round(sw * sd);
+  el.innerHTML = `<div class="rl-name">${r.name}</div><div class="rl-dim">${sw}' × ${sd}' (${area} sq ft)</div>`;
   labelsLayer.appendChild(el);
   return { room: r, el };
 });
@@ -359,7 +388,7 @@ function updateProjectedLabels() {
       el.style.display = 'none';
       return;
     }
-    v.set(room.x + room.w / 2, 0.6, room.z + room.d / 2).project(camera);
+    v.set((room.x + room.w / 2) * HOUSE_SCALE, 0.6, (room.z + room.d / 2) * HOUSE_SCALE).project(camera);
     if (v.z > 1 || v.z < -1) {
       el.style.display = 'none';
       return;
@@ -956,12 +985,154 @@ if (fromHash) {
   loadLayout(Array.isArray(saved) ? saved : PRESET_SUGGESTED, true);
 }
 
+// ================= CHICO REALISM: SEASONS, DAY/NIGHT & WEATHER WIRING =================
+const seasonToggleBtn = document.getElementById('season-toggle-btn');
+const seasonMenu = document.getElementById('season-menu');
+const seasonButtonsEl = document.getElementById('season-buttons');
+const seasonActiveEmoji = document.getElementById('season-active-emoji');
+const seasonActiveLabel = document.getElementById('season-active-label');
+const timeSliderEl = document.getElementById('time-slider');
+const timeReadoutEl = document.getElementById('time-readout');
+const btnDayCycleEl = document.getElementById('btn-day-cycle');
+const weatherButtonsEl = document.getElementById('weather-buttons');
+
+let currentHour = 14.0;
+let currentWeather = 'clear';
+let autoDayCycle = false;
+let floraVisible = true;
+
+// Hide legacy basic landscape in favor of unified Chico Realism
+exteriorLandscape.group.visible = false;
+
+const activeProto = ChicoRealism.createPrototype({
+  THREE,
+  scene,
+  renderer,
+  camera,
+  hemiLight,
+  sunLight,
+  fillLight,
+  grassMesh,
+  exteriorGroup,
+});
+if (activeProto.group) scene.add(activeProto.group);
+
+function formatClock(hours) {
+  const hNorm = ((hours % 24) + 24) % 24;
+  const totalMin = Math.round(hNorm * 60) % (24 * 60);
+  let h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
+}
+
+function updatePillSummary() {
+  const cur = THEMES.find((t) => t.id === activeThemeId) || THEMES[0];
+  seasonActiveEmoji.textContent = cur.emoji;
+  seasonActiveLabel.textContent = `${cur.label} • ${formatClock(currentHour)}`;
+  timeReadoutEl.textContent = formatClock(currentHour);
+}
+
+function setSeasonTheme(themeId) {
+  activeThemeId = themeId;
+  const theme = THEMES.find((t) => t.id === themeId) || THEMES[0];
+
+  activeProto.setSeason(theme.id);
+  activeProto.setTimeOfDay(currentHour);
+  activeProto.setWeather(currentWeather);
+
+  holidayDecor.setTheme(theme.id);
+  poolPartyDecor.setTheme(theme.id);
+  seasonParticles.setMode(particlesEnabled ? theme.particles : 'none');
+
+  updatePillSummary();
+  seasonButtonsEl.querySelectorAll('.season-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.theme === theme.id);
+  });
+}
+
+THEMES.forEach((t) => {
+  const btn = document.createElement('button');
+  btn.className = 'season-btn' + (t.id === activeThemeId ? ' active' : '');
+  btn.dataset.theme = t.id;
+  btn.innerHTML = `<span>${t.emoji}</span><span>${t.label}</span>`;
+  btn.addEventListener('click', () => {
+    setSeasonTheme(t.id);
+    showToast(`${t.emoji} Switched to ${t.label} theme`);
+  });
+  seasonButtonsEl.appendChild(btn);
+});
+
+timeSliderEl.addEventListener('input', () => {
+  currentHour = Number(timeSliderEl.value);
+  activeProto.setTimeOfDay(currentHour);
+  updatePillSummary();
+});
+
+document.querySelectorAll('.time-presets .tiny-btn[data-hour]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentHour = Number(btn.dataset.hour);
+    timeSliderEl.value = currentHour;
+    activeProto.setTimeOfDay(currentHour);
+    updatePillSummary();
+  });
+});
+
+btnDayCycleEl.addEventListener('click', () => {
+  autoDayCycle = !autoDayCycle;
+  btnDayCycleEl.classList.toggle('active', autoDayCycle);
+  btnDayCycleEl.textContent = autoDayCycle ? '⏸' : '▶';
+});
+
+weatherButtonsEl.querySelectorAll('.tiny-btn[data-weather]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentWeather = btn.dataset.weather;
+    weatherButtonsEl.querySelectorAll('.tiny-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    activeProto.setWeather(currentWeather);
+    showToast(`Weather: ${btn.textContent}`);
+  });
+});
+
+seasonToggleBtn.addEventListener('click', () => {
+  seasonMenu.classList.toggle('hidden');
+});
+
+document.getElementById('toggle-cars').addEventListener('change', (e) => {
+  drivewayCars.group.visible = e.target.checked;
+});
+document.getElementById('toggle-trees').addEventListener('change', (e) => {
+  floraVisible = e.target.checked;
+  if (activeProto?.group) activeProto.group.visible = floraVisible;
+});
+document.getElementById('toggle-particles').addEventListener('change', (e) => {
+  particlesEnabled = e.target.checked;
+  const cur = THEMES.find((t) => t.id === activeThemeId);
+  seasonParticles.setMode(particlesEnabled && cur ? cur.particles : 'none');
+});
+
+// Initialize default season, time of day, and weather
+setSeasonTheme('summer');
+
 // ================= ANIMATION LOOP =================
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  if (autoDayCycle && activeProto) {
+    currentHour = (currentHour + dt * 1.2) % 24;
+    timeSliderEl.value = currentHour.toFixed(1);
+    activeProto.setTimeOfDay(currentHour);
+    updatePillSummary();
+  }
+
+  if (activeProto) activeProto.update(dt, elapsed);
+  holidayDecor.update(elapsed);
+  poolPartyDecor.update(elapsed);
+  seasonParticles.update(dt);
 
   if (camAnim) {
     camAnim.t = Math.min(1, camAnim.t + dt * 2.8);
