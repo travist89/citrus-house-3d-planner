@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0f141c" />
     <title>Citrus House 3D — Interactive Move-In &amp; Furniture Planner</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
@@ -28,7 +30,7 @@
           <button class="tool-btn active" data-view="dollhouse">Dollhouse</button>
           <button class="tool-btn" data-view="full">Full Walls</button>
           <button class="tool-btn" data-view="blueprint">2D Plan</button>
-          <button class="tool-btn" data-view="walk">Walk Inside</button>
+          <button class="tool-btn" data-view="walk" id="btn-walk-view">Walk Inside</button>
         </div>
 
         <div class="toolbar-group">
@@ -194,7 +196,7 @@
           <span class="sun-chip" style="background:rgba(55,165,175,0.9)">2–4h 🌥 Shade</span>
           <span class="sun-chip" style="background:rgba(40,75,150,0.9)">&lt;2h 🌑 Deep</span>
         </div>
-        <div id="sunmap-hover" class="sunmap-hover">Hover anywhere in the yard to inspect daily sun hours &amp; plant fit</div>
+        <div id="sunmap-hover" class="sunmap-hover">Hover or tap the yard to inspect daily sun hours &amp; plant fit</div>
       </div>
 
       <!-- Seasonal Theme, Flora Prototypes & Day/Night Menu (Bottom Right) -->

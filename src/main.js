@@ -529,8 +529,9 @@ function getFloorHit(e) {
   return raycaster.ray.intersectPlane(floorPlane, hit) ? hit : null;
 }
 
+renderer.domElement.style.touchAction = 'none';
 renderer.domElement.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || !e.isPrimary) return;
 
   if (currentViewMode === 'walk') {
     walkState.looking = true;
@@ -920,6 +921,11 @@ document.getElementById('toggle-left').addEventListener('click', () => {
   leftPanel.classList.add('collapsed');
   reopenLeft.classList.remove('hidden');
 });
+// Mobile / small screens: start with the furniture sheet closed so the 3D view is visible
+if (window.matchMedia('(max-width: 700px)').matches) {
+  leftPanel.classList.add('collapsed');
+  reopenLeft.classList.remove('hidden');
+}
 reopenLeft.addEventListener('click', () => {
   leftPanel.classList.remove('collapsed');
   reopenLeft.classList.add('hidden');
@@ -1204,6 +1210,7 @@ weatherButtonsEl.querySelectorAll('.tiny-btn[data-weather]').forEach((btn) => {
   });
 });
 
+if (window.matchMedia('(max-width: 700px)').matches) seasonMenu.classList.add('hidden');
 seasonToggleBtn.addEventListener('click', () => {
   seasonMenu.classList.toggle('hidden');
 });
