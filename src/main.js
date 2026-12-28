@@ -15,6 +15,13 @@ import { THEMES, applyAtmosphere, createSeasonParticles } from './themes/seasona
 import { createHolidayDecor } from './themes/holidayDecor.js';
 import { createPoolPartyDecor } from './themes/poolPartyTheme.js';
 import * as ChicoRealism from './prototypes/proto1.js';
+import {
+  SITE_CONFIG,
+  getSunMoonPosition,
+  getCameraAzimuthDeg,
+  createCompass3D,
+  createSunExposureOverlay,
+} from './solarCompass.js';
 
 const STORAGE_KEY = 'citrus_house_3d_layout_v4';
 
@@ -55,11 +62,11 @@ sunLight.position.set(-28, 48, 32);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 5;
-sunLight.shadow.camera.far = 140;
-sunLight.shadow.camera.left = -45;
-sunLight.shadow.camera.right = 45;
-sunLight.shadow.camera.top = 40;
-sunLight.shadow.camera.bottom = -40;
+sunLight.shadow.camera.far = 175;
+sunLight.shadow.camera.left = -72;
+sunLight.shadow.camera.right = 72;
+sunLight.shadow.camera.top = 72;
+sunLight.shadow.camera.bottom = -72;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
@@ -1017,6 +1024,101 @@ const activeProto = ChicoRealism.createPrototype({
 });
 if (activeProto.group) scene.add(activeProto.group);
 
+// True Cardinal 3D Compass Rose, Sky Sun-Path Arc & Planting Sun-Exposure Heatmap
+const compass3D = createCompass3D(THREE);
+scene.add(compass3D.group);
+
+const sunExposure = createSunExposureOverlay(THREE, () => [
+  exteriorGroup,
+  activeProto.group,
+]);
+scene.add(sunExposure.mesh);
+
+const hudCompassBtn = document.getElementById('hud-compass');
+const hudCompassDial = document.getElementById('hud-compass-dial');
+const solarTelemetryEl = document.getElementById('solar-telemetry');
+const btnSunMap = document.getElementById('btn-sunmap');
+const toggleSunMap = document.getElementById('toggle-sunmap');
+const toggleCompass = document.getElementById('toggle-compass');
+const sunMapLegend = document.getElementById('sunmap-legend');
+const sunMapSeasonLabel = document.getElementById('sunmap-season-label');
+const sunMapHoverEl = document.getElementById('sunmap-hover');
+let sunMapVisible = false;
+
+function updateSolarHUD() {
+  const info = getSunMoonPosition(THREE, currentHour, activeThemeId);
+  compass3D.updateSunArc(activeThemeId, currentHour);
+  if (solarTelemetryEl) {
+    if (info.sunAltDeg >= 0) {
+      solarTelemetryEl.textContent = `☀️ ${Math.round(info.sunAltDeg)}° ${info.sunCardinal} • ${info.dayLengthHours.toFixed(1)}h day`;
+    } else if (info.moonAltDeg >= 0) {
+      solarTelemetryEl.textContent = `🌙 ${Math.round(info.moonAltDeg)}° ${info.moonCardinal} • Night`;
+    } else {
+      solarTelemetryEl.textContent = `✨ Night • ${info.dayLengthHours.toFixed(1)}h day`;
+    }
+  }
+}
+
+function setSunMapVisible(visible) {
+  sunMapVisible = !!visible;
+  btnSunMap?.classList.toggle('active', sunMapVisible);
+  if (toggleSunMap) toggleSunMap.checked = sunMapVisible;
+  sunMapLegend?.classList.toggle('hidden', !sunMapVisible);
+
+  const res = sunExposure.setVisible(sunMapVisible, activeThemeId);
+  if (sunMapVisible) {
+    const info = getSunMoonPosition(THREE, currentHour, activeThemeId);
+    if (sunMapSeasonLabel) sunMapSeasonLabel.textContent = info.seasonLabel;
+    if (res) {
+      showToast(`🍅 Sun Map computed for ${res.seasonLabel} (peak ${res.maxHours.toFixed(1)} hrs/day)`);
+    }
+  }
+}
+
+btnSunMap?.addEventListener('click', () => setSunMapVisible(!sunMapVisible));
+toggleSunMap?.addEventListener('change', (e) => setSunMapVisible(e.target.checked));
+toggleCompass?.addEventListener('change', (e) => {
+  compass3D.setCompassVisible(e.target.checked);
+  compass3D.setArcVisible(e.target.checked);
+});
+
+// Clicking the HUD compass smoothly rotates the camera so True North is straight UP!
+hudCompassBtn?.addEventListener('click', () => {
+  if (currentViewMode === 'walk') return;
+  const target = controls.target.clone();
+  const dist = Math.max(24, camera.position.distanceTo(target));
+  const polar = Math.max(0.35, Math.min(1.15, controls.getPolarAngle()));
+  // Camera looking toward True North means camera sits in the True South direction from target
+  const southTheta = (180 - SITE_CONFIG.backyardAzimuthDeg) * (Math.PI / 180);
+  const horiz = dist * Math.sin(polar);
+  const endPos = [
+    target.x + horiz * Math.sin(southTheta),
+    target.y + dist * Math.cos(polar),
+    target.z - horiz * Math.cos(southTheta),
+  ];
+  animateCameraTo(endPos, [target.x, target.y, target.z]);
+  showToast('🧭 Oriented True North-Up (1740 Citrus Ave)');
+});
+
+// Live yard sun-hours hover inspection when Planting Sun Map is active
+const sunHoverRay = new THREE.Raycaster();
+const sunHoverPtr = new THREE.Vector2();
+const sunHoverPt = new THREE.Vector3();
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!sunMapVisible || draggingItem) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  sunHoverPtr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  sunHoverPtr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  sunHoverRay.setFromCamera(sunHoverPtr, camera);
+  if (sunHoverRay.ray.intersectPlane(floorPlane, sunHoverPt)) {
+    const hrs = sunExposure.sampleHoursAt(sunHoverPt.x, sunHoverPt.z);
+    if (hrs !== null && sunMapHoverEl) {
+      const indoors = sunExposure.isPointInsideHouse(sunHoverPt.x, sunHoverPt.z);
+      sunMapHoverEl.textContent = `${hrs.toFixed(1)} hrs/day direct sun • ${sunExposure.getPlantAdvice(hrs, indoors)}`;
+    }
+  }
+});
+
 function formatClock(hours) {
   const hNorm = ((hours % 24) + 24) % 24;
   const totalMin = Math.round(hNorm * 60) % (24 * 60);
@@ -1047,6 +1149,11 @@ function setSeasonTheme(themeId) {
   seasonParticles.setMode(particlesEnabled ? theme.particles : 'none');
 
   updatePillSummary();
+  updateSolarHUD();
+  if (sunMapVisible) {
+    const res = sunExposure.compute(theme.id);
+    if (sunMapSeasonLabel) sunMapSeasonLabel.textContent = res.seasonLabel;
+  }
   seasonButtonsEl.querySelectorAll('.season-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.theme === theme.id);
   });
@@ -1068,6 +1175,7 @@ timeSliderEl.addEventListener('input', () => {
   currentHour = Number(timeSliderEl.value);
   activeProto.setTimeOfDay(currentHour);
   updatePillSummary();
+  updateSolarHUD();
 });
 
 document.querySelectorAll('.time-presets .tiny-btn[data-hour]').forEach((btn) => {
@@ -1076,6 +1184,7 @@ document.querySelectorAll('.time-presets .tiny-btn[data-hour]').forEach((btn) =>
     timeSliderEl.value = currentHour;
     activeProto.setTimeOfDay(currentHour);
     updatePillSummary();
+    updateSolarHUD();
   });
 });
 
@@ -1127,6 +1236,13 @@ function animate() {
     timeSliderEl.value = currentHour.toFixed(1);
     activeProto.setTimeOfDay(currentHour);
     updatePillSummary();
+    updateSolarHUD();
+  }
+
+  // Rotate live HUD compass dial so red N always points to True North relative to camera view
+  if (hudCompassDial) {
+    const camAz = getCameraAzimuthDeg(THREE, camera);
+    hudCompassDial.style.transform = `rotate(${(-camAz).toFixed(1)}deg)`;
   }
 
   if (activeProto) activeProto.update(dt, elapsed);

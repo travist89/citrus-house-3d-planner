@@ -1,3 +1,5 @@
+import { getSunMoonPosition } from '../solarCompass.js';
+
 export const PROTOTYPE_INFO = {
   id: 'proto1',
   label: '1. Chico Realism',
@@ -1778,17 +1780,35 @@ export function createPrototype(ctx) {
 
   function refreshAtmosphere() {
     const h = ((currentHours % 24) + 24) % 24;
+
+    // Real astronomical Sun & Moon ephemeris for 1740 Citrus Ave, Chico, CA (39.7431° N, 59° ENE backyard)
+    const solar = getSunMoonPosition(THREE, h, currentSeason);
+    const { sunDir, moonDir, sunriseHour, sunsetHour, solarNoonHour } = solar;
+
+    // Map true seasonal clock hour into the normalized 6:00-sunrise / 12:00-noon / 18:00-sunset keyframe scale
+    // so Winter sunset (~4:45 PM) and Summer sunset (~8:35 PM) both get realistic golden hour & nightfall!
+    let kfH;
+    if (h >= sunriseHour && h <= solarNoonHour) {
+      kfH = 6 + ((h - sunriseHour) / Math.max(0.5, solarNoonHour - sunriseHour)) * 6;
+    } else if (h > solarNoonHour && h <= sunsetHour) {
+      kfH = 12 + ((h - solarNoonHour) / Math.max(0.5, sunsetHour - solarNoonHour)) * 6;
+    } else if (h > sunsetHour) {
+      kfH = 18 + ((h - sunsetHour) / Math.max(0.5, 24 - sunsetHour)) * 6;
+    } else {
+      kfH = (h / Math.max(0.5, sunriseHour)) * 6;
+    }
+
     let kfA = TIME_KEYFRAMES[0];
     let kfB = TIME_KEYFRAMES[TIME_KEYFRAMES.length - 1];
     for (let i = 0; i < TIME_KEYFRAMES.length - 1; i++) {
-      if (h >= TIME_KEYFRAMES[i].h && h <= TIME_KEYFRAMES[i + 1].h) {
+      if (kfH >= TIME_KEYFRAMES[i].h && kfH <= TIME_KEYFRAMES[i + 1].h) {
         kfA = TIME_KEYFRAMES[i];
         kfB = TIME_KEYFRAMES[i + 1];
         break;
       }
     }
     const span = Math.max(0.0001, kfB.h - kfA.h);
-    const t = smoothstep((h - kfA.h) / span);
+    const t = smoothstep((kfH - kfA.h) / span);
 
     cTop.setHex(kfA.top).lerp(tmpColor.setHex(kfB.top), t);
     cMid.setHex(kfA.mid).lerp(tmpColor.setHex(kfB.mid), t);
@@ -1805,23 +1825,8 @@ export function createPrototype(ctx) {
     let exposure = lerp(kfA.exposure, kfB.exposure, t);
     let starOpacity = lerp(kfA.stars, kfB.stars, t);
 
-    // Sun & Moon 24-hour orbital geometry (Chico ~39.74 N)
-    const sunAngle = ((h - 6) / 24) * TWO_PI;
-    const moonAngle = sunAngle + Math.PI;
     const orbitR = 185;
-    const lightR = 64;
-
-    const sunDir = new THREE.Vector3(
-      -Math.cos(sunAngle),
-      Math.sin(sunAngle) * 0.92,
-      Math.sin(sunAngle) * 0.38 + 0.18
-    ).normalize();
-
-    const moonDir = new THREE.Vector3(
-      -Math.cos(moonAngle),
-      Math.sin(moonAngle) * 0.9,
-      Math.sin(moonAngle) * 0.36 + 0.16
-    ).normalize();
+    const lightR = 68;
 
     sunContainer.position.copy(sunDir).multiplyScalar(orbitR);
     sunContainer.lookAt(0, 0, 0);
@@ -2064,6 +2069,8 @@ export function createPrototype(ctx) {
     planterFlowerMat.color.setHex(
       currentSeason === 'fall' || currentSeason === 'halloween' ? 0xd97526 : 0xe65353
     );
+
+    refreshAtmosphere();
   }
 
   function setTimeOfDay(hours) {
