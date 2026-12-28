@@ -273,15 +273,18 @@ export function createCompass3D(THREE) {
   const sideMat = new THREE.MeshStandardMaterial({ color: 0xb08b47, roughness: 0.45, metalness: 0.4 });
   const topMat = new THREE.MeshStandardMaterial({ map: dialTex, roughness: 0.55, metalness: 0.15 });
   const discMesh = new THREE.Mesh(discGeo, [sideMat, topMat, sideMat]);
+  // Three.js CylinderGeometry top-cap UVs place canvas-top (+V) along +X;
+  // rotate +90° around Y so N and the red star point align with local -Z (True North).
+  discMesh.rotation.y = Math.PI / 2;
   discMesh.receiveShadow = true;
   compassGroup.add(discMesh);
 
-  // Subtle raised 3D red North chevron tip
-  const tipGeo = new THREE.ConeGeometry(0.42, 1.35, 4);
+  // Subtle raised 3D red North chevron tip on the outer rim (clear of the 'N' label)
+  const tipGeo = new THREE.ConeGeometry(0.42, 1.25, 4);
   tipGeo.rotateX(-Math.PI / 2);
   const tipMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, emissive: 0x550808, emissiveIntensity: 0.35 });
   const northTip = new THREE.Mesh(tipGeo, tipMat);
-  northTip.position.set(0, 0.24, -4.65);
+  northTip.position.set(0, 0.22, -5.85);
   compassGroup.add(northTip);
 
   root.add(compassGroup);
