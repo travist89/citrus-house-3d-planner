@@ -150,8 +150,8 @@ export function createCompass3D(THREE) {
   // ---- 1. Ground Compass Rose ----
   const compassGroup = new THREE.Group();
   compassGroup.name = 'GroundCompassRose';
-  // Place in open front-NW corner of the yard (clearly visible from Dollhouse & 2D Plan)
-  compassGroup.position.set(-28.5, 0.06, 29.0);
+  // Place in open backyard lawn centered between the brick walkway and the kidney-bean pool
+  compassGroup.position.set(13.8, 0.06, -38.0);
 
   // Rotate compass rose so its local -Z (North needle) points to True North!
   // Local -Z rotated by rotY around Y points to (-sin(rotY), 0, -cos(rotY)).

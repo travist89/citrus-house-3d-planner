@@ -971,6 +971,8 @@ export function createPrototype(ctx) {
     if (x >= 27.2 && x <= 49.2 && z >= -64.5 && z <= -33.0) return false;
     // Fence lines themselves
     if (z >= -50.0 && z <= -48.6 && x >= -29.5 && x <= 13.5) return false;
+    // 3D Ground Compass Rose in backyard lawn between brick walkway and pool
+    if (Math.hypot(x - 13.8, z - -38.0) < 6.2) return false;
     return true;
   }
 

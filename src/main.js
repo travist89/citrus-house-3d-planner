@@ -103,7 +103,7 @@ let placedItems = []; // Array<{ uid, catalogId, name, x, z, rot, w, d, h, color
 let nextUid = 1;
 let selectedUid = null;
 let currentViewMode = 'dollhouse'; // 'dollhouse' | 'full' | 'blueprint' | 'walk'
-let showLabels = true;
+let showLabels = false;
 let snapIncrement = 0.5; // feet (default 6 inches)
 let measureMode = false;
 let measurePoints = [];
@@ -377,6 +377,7 @@ function rotateSelected(deg) {
 const roomLabelEls = ROOMS.map((r) => {
   const el = document.createElement('div');
   el.className = 'room-label';
+  el.style.display = 'none';
   const sw = Math.round(r.w * HOUSE_SCALE * 10) / 10;
   const sd = Math.round(r.d * HOUSE_SCALE * 10) / 10;
   const area = Math.round(sw * sd);
