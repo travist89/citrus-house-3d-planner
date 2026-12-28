@@ -105,6 +105,7 @@ let selectedUid = null;
 let currentViewMode = 'dollhouse'; // 'dollhouse' | 'full' | 'blueprint' | 'walk'
 let showLabels = false;
 let snapIncrement = 0.5; // feet (default 6 inches)
+let moveMode = false;
 let measureMode = false;
 let measurePoints = [];
 let measureLine = null;
@@ -562,7 +563,7 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
     const item = placedItems.find((p) => p.uid === uid);
     if (item) {
       selectItem(item.uid);
-      const floorHit = getFloorHit(e);
+      const floorHit = moveMode ? getFloorHit(e) : null;
       if (floorHit) {
         draggingItem = item;
         didDragMove = false;
@@ -797,13 +798,22 @@ const inspColor = document.getElementById('insp-color');
 const collisionBanner = document.getElementById('collision-banner');
 const clearanceBox = document.getElementById('clearance-box');
 
+const isMobileLayout = () => window.matchMedia('(max-width: 700px)').matches;
+const editPieceBtn = document.getElementById('btn-edit-piece');
+let mobileInspectorOpen = false;
+
 function updateInspectorUI() {
   const it = placedItems.find((x) => x.uid === selectedUid);
   if (!it) {
+    mobileInspectorOpen = false;
     inspectorEl.classList.add('hidden');
+    editPieceBtn.classList.add('hidden');
     return;
   }
-  inspectorEl.classList.remove('hidden');
+  // On mobile the sheet only opens when asked for via the "Edit piece" button
+  const showInspector = !isMobileLayout() || mobileInspectorOpen;
+  inspectorEl.classList.toggle('hidden', !showInspector);
+  editPieceBtn.classList.toggle('hidden', showInspector);
   if (document.activeElement !== inspName) inspName.value = it.name;
   const pct = Math.round((it.scale ?? 1) * 100);
   if (document.activeElement !== inspScale) inspScale.value = pct;
@@ -879,6 +889,18 @@ document.querySelectorAll('.rotate-btns .small-btn').forEach((btn) => {
 document.getElementById('btn-duplicate').addEventListener('click', duplicateSelected);
 document.getElementById('btn-delete').addEventListener('click', deleteSelected);
 document.getElementById('btn-close-inspector').addEventListener('click', () => selectItem(null));
+editPieceBtn.addEventListener('click', () => {
+  mobileInspectorOpen = true;
+  updateInspectorUI();
+});
+
+// Furniture move mode: furniture can only be dragged while this is on
+function setMoveMode(on) {
+  moveMode = on;
+  document.getElementById('btn-move-mode').classList.toggle('active', moveMode);
+  showToast(moveMode ? '✋ Move mode ON — drag furniture' : 'Move mode off — furniture locked');
+}
+document.getElementById('btn-move-mode').addEventListener('click', () => setMoveMode(!moveMode));
 
 // 5. Toolbar Controls
 document.querySelectorAll('#view-modes .tool-btn').forEach((btn) => {

@@ -996,3 +996,17 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
   #room-bar { scrollbar-width: none; }
   #room-bar::-webkit-scrollbar { display: none; }
 }
+
+.floating-edit-btn {
+  position: fixed; z-index: 17; display: none;
+  border: 1px solid rgba(56, 189, 248, 0.55); background: var(--bg-glass-strong);
+  backdrop-filter: blur(14px); color: var(--text); font-weight: 700; font-size: 13px;
+  padding: 0 16px; min-height: 44px; border-radius: 999px; box-shadow: var(--shadow); cursor: pointer;
+}
+@media (max-width: 700px) {
+  .floating-edit-btn {
+    display: block; left: 50%; transform: translateX(-50%);
+    bottom: calc(126px + env(safe-area-inset-bottom));
+  }
+  .floating-edit-btn.hidden { display: none !important; }
+}

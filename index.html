@@ -34,6 +34,7 @@
         </div>
 
         <div class="toolbar-group">
+          <button class="tool-btn" id="btn-move-mode" title="Enable dragging furniture (V)">✋ Move Furniture</button>
           <button class="tool-btn" id="btn-measure" title="Tape Measure (M)">📏 Measure</button>
           <button class="tool-btn" id="btn-sunmap" title="Toggle Planting Sun-Exposure Hotspot Map (S)">🍅 Sun Map</button>
           <button class="tool-btn" id="btn-labels" title="Toggle Room Labels">🏷 Labels</button>
@@ -104,6 +105,9 @@
 
       <!-- Collapsed Left Re-open Button -->
       <button id="reopen-left" class="floating-open-btn hidden">🛋 Furniture</button>
+
+      <!-- Mobile: opens the selected-piece sheet on demand -->
+      <button id="btn-edit-piece" class="floating-edit-btn hidden">✏️ Edit piece</button>
 
       <!-- Right Panel: Selected Furniture Inspector -->
       <aside id="inspector" class="hidden">
