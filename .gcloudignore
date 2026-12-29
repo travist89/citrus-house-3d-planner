@@ -14,3 +14,4 @@ coverage/
 *.tsbuildinfo
 create-desktop-shortcut.ps1
 launch.bat
+docs/
