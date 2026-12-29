@@ -1,6 +1,5 @@
 # Citrus House 3D Planner
-
-**1740 Citrus Ave, Chico, CA 95926** • **3 Bed / 2.5 Bath** • **~1,580 sq ft** • **True 1:1 Foot Scale**
+ • **3 Bed / 2.5 Bath** • **~1,580 sq ft** • **True 1:1 Foot Scale**
 
 Interactive Three.js floorplan and move-in studio built from a handheld walkthrough video, refined with Zillow photos, and geodetically calibrated to Butte County GIS (`APN 003-572-029-000`) and aerial imagery.
 
