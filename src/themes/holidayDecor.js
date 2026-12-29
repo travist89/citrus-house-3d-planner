@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FRONT_PORCH_PILLAR_XS, FRONT_PORCH_PILLAR_Z } from '../houseData.js';
 
 function createCandyCaneTexture() {
   const canvas = document.createElement('canvas');
@@ -329,8 +330,8 @@ export function createHolidayDecor() {
   group.add(halloweenGroup);
   group.add(christmasGroup);
 
-  const pillarXs = [-21, -7.5, 6.5, 19.5];
-  const pillarZ = 19.4;
+  const pillarXs = FRONT_PORCH_PILLAR_XS;
+  const pillarZ = FRONT_PORCH_PILLAR_Z;
 
   // Animation registries
   const pumpkinGlowMats = [];
@@ -340,21 +341,21 @@ export function createHolidayDecor() {
   const reindeerGlows = [];
 
   // ==================== HALLOWEEN ====================
-  // Pumpkins flanking the front door (x = -3.5..-0.5, z = 14)
+  // Pumpkins flanking the front door (center x = -2.1, z = 14.0)
   const pumpkinPlacements = [
-    [-4.3, 0.35, 15.1, 0.95, 0.25],
-    [-5.1, 0.35, 15.5, 0.68, -0.2],
-    [0.3, 0.35, 15.1, 0.9, -0.28],
-    [1.1, 0.35, 15.6, 0.65, 0.2],
+    [-4.4, 0.35, 15.1, 0.95, 0.25],
+    [-5.2, 0.35, 15.5, 0.68, -0.2],
+    [0.2, 0.35, 15.1, 0.9, -0.28],
+    [1.0, 0.35, 15.5, 0.65, 0.2],
     // Porch corners / near bay window
-    [-10.2, 0.35, 18.2, 0.85, 0.15],
-    [8.2, 0.35, 18.2, 0.88, -0.2],
-    // Along brick walkway (x = -2, z = 20..36)
-    [-4.0, 0, 21.6, 0.72, 0.35],
-    [0.0, 0, 23.0, 0.75, -0.35],
-    [-4.0, 0, 26.2, 0.68, 0.2],
-    [0.0, 0, 29.0, 0.78, -0.25],
-    [-4.0, 0, 32.0, 0.7, 0.3],
+    [-11.8, 0.35, 17.5, 0.85, 0.15],
+    [8.2, 0.35, 17.5, 0.88, -0.2],
+    // Along brick walkway (x = -2.1, z = 19.1..38.1)
+    [-4.5, 0, 20.5, 0.72, 0.35],
+    [0.3, 0, 22.8, 0.75, -0.35],
+    [-4.5, 0, 26.0, 0.68, 0.2],
+    [0.3, 0, 29.2, 0.78, -0.25],
+    [-4.5, 0, 33.0, 0.7, 0.3],
   ];
 
   for (const [x, y, z, s, ry] of pumpkinPlacements) {
@@ -364,9 +365,9 @@ export function createHolidayDecor() {
     halloweenGroup.add(p);
   }
 
-  // Purple & orange string lights across front porch beam (y = 7.9, z = 19.4)
+  // Purple & orange string lights across front porch beam (y = 7.9, z = FRONT_PORCH_PILLAR_Z)
   const hColors = [0xff7b1c, 0xa855f7];
-  const hSpans = [-23.5, -21, -7.5, 6.5, 19.5, 23.5];
+  const hSpans = [-29.2, ...pillarXs, 28.2];
   for (let i = 0; i < hSpans.length - 1; i++) {
     addStringLightSpan(
       halloweenGroup,
@@ -380,10 +381,10 @@ export function createHolidayDecor() {
     );
   }
 
-  // Friendly floating/bobbing translucent ghosts in lawn (x = 2..8, z = 22..28)
+  // Friendly floating/bobbing translucent ghosts in lawn (clear of oak mound at 12.5, 26.5)
   const ghostCoords = [
-    [3.5, 0.55, 23.8, 0.95, 0.0],
-    [6.8, 0.65, 26.2, 0.85, 2.1],
+    [3.2, 0.55, 23.5, 0.95, 0.0],
+    [6.0, 0.65, 25.8, 0.85, 2.1],
   ];
   for (const [x, y, z, s, phase] of ghostCoords) {
     const g = createGhost();
@@ -394,11 +395,11 @@ export function createHolidayDecor() {
     ghostEntries.push({ mesh: g, baseY: y, phase });
   }
 
-  // Crooked tombstones in front yard lawn (x = 2..8, z = 22..28)
+  // Crooked tombstones in front yard lawn (clear of oak mound at 12.5, 26.5)
   const tombPlacements = [
-    [2.7, 0, 26.5, 0.9, 0.12, 0.1],
-    [5.2, 0, 22.8, 0.82, -0.15, -0.08],
-    [7.5, 0, 24.4, 0.78, 0.1, -0.14],
+    [2.6, 0, 26.2, 0.9, 0.12, 0.1],
+    [4.8, 0, 22.6, 0.82, -0.15, -0.08],
+    [6.4, 0, 24.4, 0.78, 0.1, -0.14],
   ];
   for (const [x, y, z, s, rz, ry] of tombPlacements) {
     const t = createTombstone(s);
@@ -409,13 +410,13 @@ export function createHolidayDecor() {
 
   // Subtle eerie orange PointLight near the front porch
   const halloweenLight = new THREE.PointLight(0xff6b1a, 2.4, 18, 2);
-  halloweenLight.position.set(-2, 5.2, 16.8);
+  halloweenLight.position.set(-2.1, 5.2, 16.5);
   halloweenGroup.add(halloweenLight);
 
   // ==================== CHRISTMAS ====================
   // Warm twinkling multicolor & warm-white string lights across front porch beam
   const xColors = [0xffdfa0, 0xff3b3b, 0x35d05a, 0x3b9eff, 0xffc83d];
-  const xSpans = [-23.5, -21, -7.5, 6.5, 19.5, 23.5];
+  const xSpans = [-29.2, ...pillarXs, 28.2];
   for (let i = 0; i < xSpans.length - 1; i++) {
     addStringLightSpan(
       christmasGroup,
@@ -429,7 +430,7 @@ export function createHolidayDecor() {
     );
   }
 
-  // Spiral-wrapped lights around the 4 brick porch pillars
+  // Spiral-wrapped lights around all 5 brick porch pillars
   const pillarBulbGeo = new THREE.SphereGeometry(0.068, 6, 6);
   for (const px of pillarXs) {
     const pts = [];
@@ -470,33 +471,33 @@ export function createHolidayDecor() {
     );
   }
 
-  // Festive green wreaths with red bows on front door and 4 porch pillars
+  // Festive green wreaths with red bows on front door and all 5 porch pillars
   const doorWreath = createWreath(0.68);
-  doorWreath.position.set(-2, 4.7, 14.18);
+  doorWreath.position.set(-2.1, 4.7, 14.18);
   christmasGroup.add(doorWreath);
 
   for (const px of pillarXs) {
     const pw = createWreath(0.55);
-    pw.position.set(px, 4.9, pillarZ + 0.68);
+    pw.position.set(px, 4.9, pillarZ + 0.74);
     christmasGroup.add(pw);
   }
 
   // Red & white striped candy canes lining both sides of front brick walkway
   const candyTex = createCandyCaneTexture();
-  for (let z = 21; z <= 33; z += 3) {
+  for (let z = 21; z <= 35; z += 3) {
     const leftCane = createCandyCane(candyTex);
-    leftCane.position.set(-4.3, 0, z);
+    leftCane.position.set(-4.7, 0, z);
     leftCane.rotation.y = Math.PI;
     christmasGroup.add(leftCane);
 
     const rightCane = createCandyCane(candyTex);
-    rightCane.position.set(0.3, 0, z);
+    rightCane.position.set(0.5, 0, z);
     christmasGroup.add(rightCane);
   }
 
-  // Lit decorated outdoor Christmas tree on front yard lawn (x = 4.5, z = 24.5)
+  // Lit decorated outdoor Christmas tree on front yard lawn (clear of oak mound at 12.5, 26.5)
   const tree = new THREE.Group();
-  tree.position.set(4.5, 0, 24.5);
+  tree.position.set(4.2, 0, 24.5);
 
   const trunk = new THREE.Mesh(
     new THREE.CylinderGeometry(0.38, 0.48, 1.4, 8),
@@ -572,20 +573,20 @@ export function createHolidayDecor() {
 
   christmasGroup.add(tree);
 
-  // Glowing golden wire-frame reindeer pair near the tree mound (x = 15.5, z = 26)
+  // Glowing golden wire-frame reindeer pair cleanly between oak mound (12.5, 26.5) and driveway (x = 28.7)
   const buck = createWireframeReindeer(0.95, reindeerGlows);
-  buck.position.set(15.2, 0, 26.2);
+  buck.position.set(20.2, 0, 26.8);
   buck.rotation.y = -0.65;
   christmasGroup.add(buck);
 
   const doe = createWireframeReindeer(0.75, reindeerGlows);
-  doe.position.set(17.1, 0, 24.9);
+  doe.position.set(22.2, 0, 25.4);
   doe.rotation.y = -1.05;
   christmasGroup.add(doe);
 
   // Subtle warm PointLight on the porch for cozy dusk glow
   const christmasLight = new THREE.PointLight(0xffd6a0, 2.6, 18, 2);
-  christmasLight.position.set(-2, 5.5, 17.0);
+  christmasLight.position.set(-2.1, 5.2, 16.5);
   christmasGroup.add(christmasLight);
 
   function setTheme(themeId) {

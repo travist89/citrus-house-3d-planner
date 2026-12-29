@@ -620,26 +620,26 @@ function createBeaterOutback() {
 }
 
 /**
- * Creates the 3 parked vehicles on the south concrete driveway.
- * Driveway bounds: x = 25.25..39.75, z = -17.5..36 (facing +Z toward street).
+ * Creates the 3 parked vehicles on the south concrete driveway at true 1:1 scale.
+ * Driveway bounds: x = 28.7..54.5, z = -14.0..39.5 (facing +Z toward street).
  */
 export function createDrivewayCars() {
   const group = new THREE.Group();
   group.name = 'driveway_cars';
 
-  // 1. Blue Subaru BRZ (front/west side of driveway)
+  // 1. Blue Subaru BRZ (front/north side of driveway)
   const brz = createSubaruBRZ();
-  brz.position.set(32.0, 0, 14.0);
+  brz.position.set(34.5, 0, 15.0);
   group.add(brz);
 
-  // 2. Black Toyota Camry (front/east side, beside the BRZ)
+  // 2. Black Toyota Camry (front/south side, beside the BRZ)
   const camry = createToyotaCamry();
-  camry.position.set(41.0, 0, 15.0);
+  camry.position.set(44.5, 0, 16.0);
   group.add(camry);
 
   // 3. Junky old beater Subaru Outback (further back, next to Bedroom 3)
   const outback = createBeaterOutback();
-  outback.position.set(36.5, 0, -4.0);
+  outback.position.set(39.0, 0, -3.5);
   group.add(outback);
 
   return { group };

@@ -23,7 +23,7 @@ import {
   createSunExposureOverlay,
 } from './solarCompass.js';
 
-const STORAGE_KEY = 'citrus_house_3d_layout_v4';
+const STORAGE_KEY = 'citrus_house_3d_layout_v5';
 
 // ================= THREE.JS SCENE SETUP =================
 const viewport = document.getElementById('viewport');
@@ -31,10 +31,10 @@ const labelsLayer = document.getElementById('labels-layer');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcce4f7);
-scene.fog = new THREE.Fog(0xd8eaf8, 85, 195);
+scene.fog = new THREE.Fog(0xd8eaf8, 115, 270);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.2, 400);
-camera.position.set(-6, 48, 44);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.2, 480);
+camera.position.set(-2, 66, 58);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -50,8 +50,8 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.maxPolarAngle = Math.PI / 2 - 0.04;
 controls.minDistance = 4;
-controls.maxDistance = 110;
-controls.target.set(-4, 0, 0);
+controls.maxDistance = 165;
+controls.target.set(4, 0, -12);
 
 // Warm California afternoon lighting
 const hemiLight = new THREE.HemisphereLight(0xf6fbff, 0x8d8170, 0.85);
@@ -62,11 +62,11 @@ sunLight.position.set(-28, 48, 32);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(2048, 2048);
 sunLight.shadow.camera.near = 5;
-sunLight.shadow.camera.far = 175;
-sunLight.shadow.camera.left = -72;
-sunLight.shadow.camera.right = 72;
-sunLight.shadow.camera.top = 72;
-sunLight.shadow.camera.bottom = -72;
+sunLight.shadow.camera.far = 230;
+sunLight.shadow.camera.left = -105;
+sunLight.shadow.camera.right = 105;
+sunLight.shadow.camera.top = 105;
+sunLight.shadow.camera.bottom = -105;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
@@ -475,22 +475,22 @@ function setViewMode(mode) {
     controls.enabled = true;
     setWallMode('cutaway');
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    animateCameraTo([-6, 48, 44], [-4, 0, 0]);
+    animateCameraTo([-2, 66, 58], [4, 0, -12]);
   } else if (mode === 'full') {
     controls.enabled = true;
     setWallMode('full');
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    animateCameraTo([-8, 40, 44], [-4, 2, 0]);
+    animateCameraTo([-6, 46, 52], [0, 2, -6]);
   } else if (mode === 'blueprint') {
     controls.enabled = true;
     setWallMode('blueprint');
-    animateCameraTo([-4, 68, 0.01], [-4, 0, 0]);
+    animateCameraTo([-0.5, 76, 0.01], [-0.5, 0, -1]);
   } else if (mode === 'walk') {
     controls.enabled = false;
     camAnim = null;
     setWallMode('full');
     // Start inside the front entry looking into the living room & kitchen just like the video!
-    camera.position.set(-2, 5.2, 12.2);
+    camera.position.set(-2.1, 5.2, 12.2);
     walkState.yaw = 0.28;
     walkState.pitch = -0.05;
     applyWalkOrientation();
@@ -601,9 +601,9 @@ window.addEventListener('pointermove', (e) => {
     nx = Math.round(nx / snapIncrement) * snapIncrement;
     nz = Math.round(nz / snapIncrement) * snapIncrement;
   }
-  // Keep inside yard bounds
-  nx = Math.max(-34, Math.min(34, nx));
-  nz = Math.max(-32, Math.min(26, nz));
+  // Keep inside calibrated yard bounds
+  nx = Math.max(-34, Math.min(58, nx));
+  nz = Math.max(-84, Math.min(30, nz));
 
   if (Math.abs(nx - draggingItem.x) > 0.001 || Math.abs(nz - draggingItem.z) > 0.001) {
     didDragMove = true;
@@ -721,12 +721,12 @@ CATEGORIES.forEach((cat) => {
 
 function spawnFromCatalog(def) {
   // Spawn near current camera target (clamped inside house bounds)
-  let sx = Math.max(-21, Math.min(22, controls.target.x));
-  let sz = Math.max(-11, Math.min(11, controls.target.z));
+  let sx = Math.max(-27, Math.min(27, controls.target.x));
+  let sz = Math.max(-12, Math.min(12, controls.target.z));
   if (currentViewMode === 'walk') {
     const fwd = new THREE.Vector3(0, 0, -5).applyQuaternion(camera.quaternion);
-    sx = Math.max(-21, Math.min(22, camera.position.x + fwd.x));
-    sz = Math.max(-11, Math.min(11, camera.position.z + fwd.z));
+    sx = Math.max(-27, Math.min(27, camera.position.x + fwd.x));
+    sz = Math.max(-12, Math.min(12, camera.position.z + fwd.z));
   }
   if (snapIncrement > 0) {
     sx = Math.round(sx / snapIncrement) * snapIncrement;
@@ -1300,8 +1300,8 @@ function animate() {
     if (move.lengthSq() > 0) {
       move.normalize().multiplyScalar(speed);
       camera.position.add(move);
-      camera.position.x = Math.max(-34, Math.min(34, camera.position.x));
-      camera.position.z = Math.max(-34, Math.min(28, camera.position.z));
+      camera.position.x = Math.max(-36, Math.min(62, camera.position.x));
+      camera.position.z = Math.max(-90, Math.min(38, camera.position.z));
       camera.position.y = 5.2;
     }
   } else {

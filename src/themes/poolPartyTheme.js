@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BACK_PATIO_POST_XS, BACK_PATIO_BEAM_Z } from '../houseData.js';
 
 function createBeachBallTexture() {
   const canvas = document.createElement('canvas');
@@ -321,12 +322,14 @@ function createStringLights() {
   });
   const bulbGeo = new THREE.SphereGeometry(0.16, 10, 8);
 
+  const bz = BACK_PATIO_BEAM_Z;
+  const [p0, p1, p2, p3] = BACK_PATIO_POST_XS;
   const spans = [
-    [new THREE.Vector3(-12, 7.6, -24.1), new THREE.Vector3(2, 7.6, -24.1), 0.75, 10],
-    [new THREE.Vector3(2, 7.6, -24.1), new THREE.Vector3(16, 7.6, -24.1), 0.75, 10],
-    [new THREE.Vector3(-12, 7.6, -24.1), new THREE.Vector3(16, 7.6, -24.1), 1.35, 14],
-    [new THREE.Vector3(16, 7.6, -24.1), new THREE.Vector3(23.5, 7.1, -29.5), 0.85, 7],
-    [new THREE.Vector3(2, 7.6, -24.1), new THREE.Vector3(17.5, 7.1, -29.0), 1.15, 10],
+    [new THREE.Vector3(p0, 7.6, bz), new THREE.Vector3(p1, 7.6, bz), 0.75, 10],
+    [new THREE.Vector3(p1, 7.6, bz), new THREE.Vector3(p2, 7.6, bz), 0.75, 10],
+    [new THREE.Vector3(p2, 7.6, bz), new THREE.Vector3(p3, 7.6, bz), 0.75, 10],
+    [new THREE.Vector3(p3, 7.6, bz), new THREE.Vector3(30.0, 7.1, -34.0), 0.85, 9],
+    [new THREE.Vector3(p2, 7.6, bz), new THREE.Vector3(24.0, 7.1, -34.0), 1.15, 10],
   ];
 
   spans.forEach(([start, end, sag, count]) => {
@@ -392,37 +395,37 @@ export function createPoolPartyDecor() {
   group.name = 'PoolPartyDecor';
   group.visible = false;
 
-  // 1. Pool Floaties inside the moved & enlarged kidney-bean pool centered at (34.0, 0, -43.5)
+  // 1. Pool Floaties inside the real-scale kidney-bean pool centered at (42.5, 0, -60.5)
   const flamingo = createFlamingoFloatie();
-  flamingo.position.set(34.0, 0.15, -46.2);
+  flamingo.position.set(41.0, 0.15, -67.5);
   flamingo.rotation.y = 0.65;
   group.add(flamingo);
 
   const donut = createDonutFloatie();
-  donut.position.set(32.0, 0.15, -40.5);
+  donut.position.set(44.0, 0.15, -51.5);
   group.add(donut);
 
   const beachBall = createBeachBall();
-  beachBall.position.set(36.0, 0.42, -42.5);
+  beachBall.position.set(42.5, 0.42, -59.0);
   group.add(beachBall);
 
-  // 2. Poolside Lounge Setup
+  // 2. Poolside Lounge Setup on the wider SE terracotta deck pad (matching aerial imagery)
   const chair1 = createLoungeChair(0x00bcd4); // bright turquoise
-  chair1.position.set(22.5, 0, -39.0);
-  chair1.rotation.y = Math.PI * 0.35;
+  chair1.position.set(55.5, 0, -76.5);
+  chair1.rotation.y = -Math.PI * 0.45;
   group.add(chair1);
 
   const chair2 = createLoungeChair(0xff6f61); // bright coral
-  chair2.position.set(22.5, 0, -43.5);
-  chair2.rotation.y = Math.PI * 0.42;
+  chair2.position.set(55.5, 0, -72.0);
+  chair2.rotation.y = -Math.PI * 0.52;
   group.add(chair2);
 
   const umbrella = createPatioUmbrella();
-  umbrella.position.set(21.2, 0, -41.2);
+  umbrella.position.set(56.5, 0, -67.5);
   group.add(umbrella);
 
   const cooler = createPartyCooler();
-  cooler.position.set(-4.5, 0, -22.5);
+  cooler.position.set(-4.5, 0, -21.5);
   cooler.rotation.y = 0.35;
   group.add(cooler);
 
@@ -430,12 +433,12 @@ export function createPoolPartyDecor() {
   const stringLights = createStringLights();
   group.add(stringLights);
 
-  // 4. Tiki Torches around outer edge of moved & enlarged pool deck
+  // 4. Tiki Torches around outer edge of real-scale pool deck
   const torchPositions = [
-    [24.0, 0, -30.5],
-    [44.5, 0, -30.5],
-    [24.0, 0, -56.5],
-    [44.5, 0, -56.5],
+    [24.5, 0, -42.0],
+    [25.0, 0, -78.0],
+    [58.5, 0, -44.0],
+    [58.5, 0, -81.5],
   ];
   const flames = [];
   torchPositions.forEach(([x, y, z], i) => {
@@ -454,20 +457,21 @@ export function createPoolPartyDecor() {
     if (!group.visible) return;
     const t = typeof time === 'number' ? time : 0;
 
-    // Gentle bobbing & slow drift inside pool
+    // Gentle bobbing & slow drift anchored to each floatie's true water position
     flamingo.position.y = 0.15 + Math.sin(t * 1.4) * 0.06;
-    flamingo.position.x = 34.0 + Math.sin(t * 0.35) * 0.35;
-    flamingo.position.z = -46.2 + Math.cos(t * 0.28) * 0.25;
+    flamingo.position.x = 41.0 + Math.sin(t * 0.35) * 0.35;
+    flamingo.position.z = -67.5 + Math.cos(t * 0.28) * 0.25;
     flamingo.rotation.y = 0.65 + Math.sin(t * 0.22) * 0.25;
     flamingo.rotation.z = Math.sin(t * 1.1) * 0.04;
 
     donut.position.y = 0.15 + Math.sin(t * 1.6 + 1.5) * 0.05;
-    donut.position.x = 25.4 + Math.cos(t * 0.3) * 0.3;
-    donut.position.z = -34.2 + Math.sin(t * 0.25) * 0.25;
+    donut.position.x = 44.0 + Math.cos(t * 0.3) * 0.3;
+    donut.position.z = -51.5 + Math.sin(t * 0.25) * 0.25;
     donut.rotation.y = t * 0.18;
 
     beachBall.position.y = 0.42 + Math.sin(t * 2.1 + 0.8) * 0.07;
-    beachBall.position.x = 23.6 + Math.sin(t * 0.4 + 2.0) * 0.45;
+    beachBall.position.x = 42.5 + Math.sin(t * 0.4 + 2.0) * 0.45;
+    beachBall.position.z = -59.0 + Math.cos(t * 0.32) * 0.25;
     beachBall.rotation.x = t * 0.35;
     beachBall.rotation.z = t * 0.25;
 

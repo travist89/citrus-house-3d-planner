@@ -941,42 +941,45 @@ export function createPrototype(ctx) {
   // 2. Instanced 3D Grass Blades (~3,200 multi-blade tufts)
   // ---------------------------------------------------------------------------
   function isValidLawnPoint(x, z) {
-    // Overall yard bounds (front lawn, north side yard, backyard around pool)
-    if (x < -37 || x > 52.8 || z < -65.2 || z > 36.2) return false;
+    // Overall yard bounds (front lawn, north side yard, deeper backyard around pool)
+    if (x < -39 || x > 60.2 || z < -89.2 || z > 38.0) return false;
     // Keep front/south-east street & east-of-driveway tidy
-    if (x > 25.0 && z > -14.2) return false;
+    if (x > 28.5 && z > -14.2) return false;
     // House main footprint + overhang buffer
-    if (x >= -27.4 && x <= 28.4 && z >= -16.2 && z <= 16.2) return false;
-    // Back bump-out
-    if (x >= -2.7 && x <= 8.9 && z >= -20.1 && z <= -13.6) return false;
-    // Front bay window (1.12x scaled world coords)
-    if (x >= -22.0 && x <= -10.8 && z >= 15.0 && z <= 19.0) return false;
+    if (x >= -30.5 && x <= 29.5 && z >= -14.5 && z <= 14.5) return false;
+    // Back bump-out (Laundry + Utility ½ Bath)
+    if (x >= -2.8 && x <= 9.0 && z >= -18.0 && z <= -13.5) return false;
+    // Front bay window alcove
+    if (x >= -23.0 && x <= -12.0 && z >= 13.8 && z <= 16.8) return false;
     // Front covered brick porch
-    if (x >= -27.8 && x <= 27.8 && z >= 15.0 && z <= 23.2) return false;
+    if (x >= -29.8 && x <= 28.8 && z >= 13.8 && z <= 19.8) return false;
     // Front brick walkway
-    if (x >= -5.0 && x <= 0.6 && z >= 22.0 && z <= 41.0) return false;
-    // Existing front tree root dirt mound centered at (12.88, 28.56)
-    if (Math.hypot(x - 12.88, z - 28.56) < 7.2) return false;
-    // Massive South Driveway (1.12x scaled: x: 28.0..60.0, z: -16.0..40.5)
-    if (x >= 27.8 && x <= 60.2 && z >= -16.2 && z <= 40.8) return false;
-    // Back covered brick patio
-    if (x >= -27.5 && x <= 27.0 && z >= -28.0 && z <= -15.2) return false;
-    // Backyard brick path
-    if (x >= -4.2 && x <= 0.8 && z >= -50.8 && z <= -26.8) return false;
-    // Storage shed (-24.1, -45.4)
-    if (x >= -28.5 && x <= -19.5 && z >= -49.2 && z <= -41.2) return false;
-    // Mother-in-law back house (ADU) inside fenced NE corner
-    if (x >= -25.0 && x <= 2.0 && z >= -72.5 && z <= -54.0) return false;
-    // Enlarged & moved Kidney Pool + terracotta deck (world center 38.08, -48.72)
-    if (x >= 27.2 && x <= 49.2 && z >= -64.5 && z <= -33.0) return false;
+    if (x >= -4.6 && x <= 0.4 && z >= 19.0 && z <= 38.5) return false;
+    // Existing front tree root dirt mound centered at (12.5, 26.5)
+    if (Math.hypot(x - 12.5, z - 26.5) < 6.4) return false;
+    // South Concrete Driveway (x: 28.7..54.5, z: -14.0..39.5)
+    if (x >= 28.4 && x <= 55.0 && z >= -14.4 && z <= 40.0) return false;
+    // Back brick patio + uncovered apron (x: -29.4..16.4, z: -23.4..-14.0)
+    if (x >= -29.8 && x <= 16.8 && z >= -23.8 && z <= -13.8) return false;
+    // Bed 3 covered back brick strip (x: 16.4..28.4, z: -20.4..-14.0)
+    if (x >= 16.0 && x <= 28.8 && z >= -20.8 && z <= -13.8) return false;
+    // Backyard brick path (x: 0.8..4.4, z: -46.7..-23.3)
+    if (x >= 0.4 && x <= 4.8 && z >= -47.0 && z <= -23.0) return false;
+    // Storage shed (-24.5, -42.2)
+    if (x >= -29.0 && x <= -20.0 && z >= -46.0 && z <= -38.4) return false;
+    // Mother-in-law back house (ADU) + side patio slab inside fenced NE corner
+    if (x >= -20.8 && x <= 12.2 && z >= -83.5 && z <= -55.5) return false;
+    // Real-scale Kidney Pool + terracotta deck (center 42.5, -60.5)
+    if (x >= 24.5 && x <= 60.2 && z >= -84.2 && z <= -35.8) return false;
     // Fence lines themselves
-    if (z >= -50.0 && z <= -48.6 && x >= -29.5 && x <= 13.5) return false;
+    if (z >= -47.5 && z <= -45.5 && x >= -30.0 && x <= 13.5) return false;
+    if (x >= 11.5 && x <= 13.5 && z >= -90.0 && z <= -46.0) return false;
     // 3D Ground Compass Rose in backyard lawn between brick walkway and pool
-    if (Math.hypot(x - 13.8, z - -38.0) < 6.2) return false;
+    if (Math.hypot(x - 16.0, z - -35.5) < 6.5) return false;
     return true;
   }
 
-  const GRASS_COUNT = 3200;
+  const GRASS_COUNT = 4200;
   const grassGeo = trackGeo(createGrassTuftGeometry(THREE));
   const grassBladeMat = trackMat(
     new THREE.MeshStandardMaterial({
@@ -1004,22 +1007,22 @@ export function createPrototype(ctx) {
     // Bias sampling toward visible front/side/back/pool lawns
     const zoneRoll = rand();
     let gx, gz;
-    if (zoneRoll < 0.34) {
+    if (zoneRoll < 0.30) {
       // Front lawn
-      gx = lerp(-34, 24.8, rand());
-      gz = lerp(19.5, 35.8, rand());
-    } else if (zoneRoll < 0.46) {
+      gx = lerp(-37, 28.0, rand());
+      gz = lerp(19.8, 37.5, rand());
+    } else if (zoneRoll < 0.42) {
       // North side yard
-      gx = lerp(-36.5, -27.5, rand());
-      gz = lerp(-43, 19.5, rand());
-    } else if (zoneRoll < 0.74) {
+      gx = lerp(-38.5, -30.5, rand());
+      gz = lerp(-46, 19.8, rand());
+    } else if (zoneRoll < 0.72) {
       // Main backyard lawn
-      gx = lerp(-25.5, 52.2, rand());
-      gz = lerp(-43.2, -14.6, rand());
+      gx = lerp(-29.0, 59.5, rand());
+      gz = lerp(-46.0, -14.6, rand());
     } else {
       // Pool perimeter lawn
-      gx = lerp(-15, 52.2, rand());
-      gz = lerp(-64.8, -42.5, rand());
+      gx = lerp(13.5, 59.5, rand());
+      gz = lerp(-88.5, -45.0, rand());
     }
 
     if (!isValidLawnPoint(gx, gz)) continue;
@@ -1096,39 +1099,41 @@ export function createPrototype(ctx) {
   );
 
   const treeSpecs = [
-    // ---- GOOGLE EARTH 360° MATCHED CANOPY MAP (1740 Citrus Ave, Chico CA) ----
-    // 1. Massive towering front-yard Valley Oak CENTERED directly on the scaled root dirt mound & trunk (12.88, 28.56)!
-    { x: 12.88, z: 28.56, trunkH: 11.8, crownR: 11.6, species: 'oak', withTrunk: false, blossom: false },
-    { x: 22.0, z: 34.0, trunkH: 10.2, crownR: 7.4, species: 'oak', blossom: false },
+    // ---- GOOGLE EARTH 360° MATCHED CANOPY MAP (1740 Citrus Ave, Chico CA, 1:1 true feet) ----
+    // 1. Massive towering front-yard Valley Oak CENTERED directly on root dirt mound & trunk (12.5, 26.5)
+    { x: 12.5, z: 26.5, trunkH: 11.8, crownR: 11.6, species: 'oak', withTrunk: false, blossom: false },
+    { x: 23.0, z: 34.0, trunkH: 10.2, crownR: 7.4, species: 'oak', blossom: false },
 
     // 2. Bright NW front corner shade tree (framing Living Room bay window side)
-    { x: -26.0, z: 29.5, trunkH: 10.6, crownR: 9.2, species: 'sycamore', blossom: true },
+    { x: -31.5, z: 27.5, trunkH: 10.6, crownR: 9.2, species: 'sycamore', blossom: true },
 
-    // 3. Dense tall North side-yard tree wall (runs continuously along Living/Dining/North fence!)
-    { x: -36.5, z: 20.0, trunkH: 11.5, crownR: 8.6, species: 'oak', blossom: false },
-    { x: -37.0, z: 4.5, trunkH: 12.2, crownR: 9.0, species: 'sycamore', blossom: false },
-    { x: -36.5, z: -11.5, trunkH: 11.8, crownR: 8.8, species: 'oak', blossom: false },
-    { x: -37.0, z: -28.0, trunkH: 11.2, crownR: 8.4, species: 'sycamore', blossom: true },
-    { x: -36.0, z: -44.0, trunkH: 10.8, crownR: 8.0, species: 'oak', blossom: false },
+    // 3. Dense tall North side-yard tree wall (runs continuously along Living/Dining/North fence)
+    { x: -38.5, z: 18.0, trunkH: 11.5, crownR: 8.6, species: 'oak', blossom: false },
+    { x: -39.5, z: 2.0, trunkH: 12.2, crownR: 9.0, species: 'sycamore', blossom: false },
+    { x: -38.5, z: -14.0, trunkH: 11.8, crownR: 8.8, species: 'oak', blossom: false },
+    { x: -39.5, z: -30.0, trunkH: 11.2, crownR: 8.4, species: 'sycamore', blossom: true },
+    { x: -38.5, z: -46.0, trunkH: 10.8, crownR: 8.0, species: 'oak', blossom: false },
 
-    // 4. Tall South driveway border tree line (just past the 1.12x scaled 28ft driveway at x = 60+)
-    { x: 63.5, z: 28.0, trunkH: 12.0, crownR: 9.2, species: 'oak', blossom: false },
-    { x: 64.0, z: 10.0, trunkH: 12.5, crownR: 9.5, species: 'oak', blossom: false },
-    { x: 63.5, z: -8.0, trunkH: 11.8, crownR: 8.8, species: 'sycamore', blossom: false },
+    // 4. Tall South driveway border tree line (clear of driveway edge x = 54.5)
+    { x: 59.5, z: 29.0, trunkH: 12.0, crownR: 9.2, species: 'oak', blossom: false },
+    { x: 61.0, z: 13.0, trunkH: 12.5, crownR: 9.5, species: 'oak', blossom: false },
+    { x: 59.5, z: -3.0, trunkH: 11.8, crownR: 8.8, species: 'sycamore', blossom: false },
 
-    // 5. Iconic bright-foliage ornamental trees along SE fence well clear of enlarged pool deck (pool ends x = 49)
-    { x: 55.5, z: -26.0, trunkH: 8.8, crownR: 7.0, species: 'sycamore', blossom: true },
-    { x: 55.5, z: -42.0, trunkH: 9.2, crownR: 7.0, species: 'sycamore', blossom: true },
+    // 5. Ornamental trees along SE fence clear of x = 60.5 fence and pool deck (x <= 59.5)
+    { x: 65.0, z: -24.0, trunkH: 8.8, crownR: 7.0, species: 'sycamore', blossom: true },
+    { x: 66.0, z: -42.0, trunkH: 9.2, crownR: 7.0, species: 'sycamore', blossom: true },
+    { x: 65.5, z: -62.0, trunkH: 9.0, crownR: 6.8, species: 'oak', blossom: false },
+    { x: 65.0, z: -78.0, trunkH: 9.4, crownR: 7.2, species: 'sycamore', blossom: true },
 
-    // 6. Lush backdrop canopy behind kidney-bean pool (behind z = -73.9 back fence)
-    { x: 16.0, z: -77.5, trunkH: 11.2, crownR: 8.2, species: 'oak', blossom: false },
-    { x: 29.0, z: -78.5, trunkH: 12.4, crownR: 8.8, species: 'sycamore', blossom: false },
-    { x: 42.5, z: -77.8, trunkH: 11.6, crownR: 8.4, species: 'oak', blossom: false },
-    { x: 54.0, z: -76.5, trunkH: 10.8, crownR: 7.8, species: 'oak', blossom: true },
+    // 6. Lush backdrop canopy behind kidney-bean pool (behind z = -89.5 back fence)
+    { x: 18.0, z: -94.0, trunkH: 11.2, crownR: 8.2, species: 'oak', blossom: false },
+    { x: 32.0, z: -96.0, trunkH: 12.4, crownR: 8.8, species: 'sycamore', blossom: false },
+    { x: 46.0, z: -95.0, trunkH: 11.6, crownR: 8.4, species: 'oak', blossom: false },
+    { x: 58.0, z: -94.0, trunkH: 10.8, crownR: 7.8, species: 'oak', blossom: true },
 
-    // 7. Behind shed & north backyard fence (around fenced-off ADU)
-    { x: -27.5, z: -56.0, trunkH: 10.4, crownR: 7.4, species: 'oak', blossom: false },
-    { x: -12.0, z: -76.5, trunkH: 11.0, crownR: 7.8, species: 'sycamore', blossom: false },
+    // 7. Around fenced-off ADU
+    { x: -28.5, z: -62.0, trunkH: 10.4, crownR: 7.4, species: 'oak', blossom: false },
+    { x: -8.0, z: -90.5, trunkH: 11.0, crownR: 7.8, species: 'sycamore', blossom: false },
   ];
 
   const treesGroup = new THREE.Group();
@@ -1394,12 +1399,12 @@ export function createPrototype(ctx) {
     }
   }
 
-  // Dense tall privet/ivy hedges ONLY along the 1.12x scaled backyard pool perimeter fences (zero clipping into pool, house, or driveway!)
-  addHedgeRun(14.0, -72.8, 58.5, -72.8, 2.5, 6.4, 1.85); // Pool back fence (z = -66 * 1.12)
-  addHedgeRun(58.6, -72.0, 58.6, -34.0, 2.5, 6.0, 1.8);  // Pool south fence (x = 53.5 * 1.12)
-  addHedgeRun(14.2, -72.0, 14.2, -50.5, 2.4, 5.4, 1.5);  // Green partition fence separating pool from back ADU
-  addHedgeRun(2.4, -48.3, 12.2, -48.3, 2.3, 5.0, 1.4);   // Right of red gate
-  addHedgeRun(-18.5, -48.3, -5.0, -48.3, 2.3, 5.0, 1.4); // Between shed and red gate
+  // Dense tall privet/ivy hedges along the calibrated 1:1 backyard pool perimeter fences (zero clipping into pool deck, house, or driveway)
+  addHedgeRun(14.5, -88.2, 59.0, -88.2, 2.5, 6.4, 1.85); // Pool back fence (z = -89.5)
+  addHedgeRun(61.2, -88.0, 61.2, -18.0, 2.5, 6.0, 1.8);  // Outside pool south fence (x = 60.5; keeps pool deck x <= 59.8 clear)
+  addHedgeRun(13.8, -87.5, 13.8, -48.5, 2.4, 5.4, 1.5);  // Green partition fence separating pool from back ADU (x = 12.5)
+  addHedgeRun(5.6, -45.3, 11.8, -45.3, 2.3, 5.0, 1.4);   // Right of red gate (z = -46.5)
+  addHedgeRun(-20.0, -45.3, -0.4, -45.3, 2.3, 5.0, 1.4); // Between shed and red gate (z = -46.5)
 
   const hedgeCoreInst = new THREE.InstancedMesh(
     hedgeCoreGeo,
@@ -1472,9 +1477,9 @@ export function createPrototype(ctx) {
     });
   };
 
-  // Low front shrubs strictly OUTSIDE the 1.12x scaled front brick porch (z = 23.8+, zero house/porch clipping!)
-  for (let x = -25.0; x <= -6.8; x += 2.8) addShrub(x, 23.9 + (rand() - 0.5) * 0.25, 1.05, 0.95);
-  for (let x = 2.4; x <= 23.0; x += 3.0) addShrub(x, 23.9 + (rand() - 0.5) * 0.25, 1.02, 0.92);
+  // Low front shrubs strictly OUTSIDE the front brick porch (z = 20.6+, zero house/porch clipping)
+  for (let x = -28.0; x <= -6.0; x += 2.8) addShrub(x, 20.6 + (rand() - 0.5) * 0.25, 1.05, 0.95);
+  for (let x = 2.0; x <= 26.0; x += 3.0) addShrub(x, 20.6 + (rand() - 0.5) * 0.25, 1.02, 0.92);
 
   const shrubInst = new THREE.InstancedMesh(hedgeCoreGeo, shrubMat, shrubData.length);
   shrubInst.castShadow = true;
@@ -1510,10 +1515,9 @@ export function createPrototype(ctx) {
   );
 
   const lavenderSpots = [
-    [-5.6, 26.5], [-5.6, 30.0], [-5.6, 33.5], [-5.6, 37.0],
-    [1.2, 26.5], [1.2, 30.0], [1.2, 33.5], [1.2, 37.0],
-    [16.5, -52.0], [16.5, -57.5], [16.5, -63.0],
-    [55.5, -45.0], [55.5, -51.0], [55.5, -57.0],
+    [-5.2, 22.0], [-5.2, 26.0], [-5.2, 30.0], [-5.2, 34.0],
+    [1.0, 22.0], [1.0, 26.0], [1.0, 30.0], [1.0, 34.0],
+    [16.5, -56.0], [16.5, -63.0], [16.5, -70.0], [16.5, -77.0],
   ];
 
   const herbInst = new THREE.InstancedMesh(herbFoliageGeo, herbFoliageMat, lavenderSpots.length);
@@ -1578,12 +1582,12 @@ export function createPrototype(ctx) {
   const planterFlowerGeo = trackGeo(new THREE.DodecahedronGeometry(0.16, 0));
 
   const planterCoords = [
-    [-6.2, 0, 19.6],  // Front door left (on 1.12x brick porch)
-    [1.6, 0, 19.6],   // Front door right (on 1.12x brick porch)
-    [-23.5, 0, 21.0], // Front porch north pillar
-    [21.8, 0, 21.0],  // Front porch south pillar
-    [-12.8, 0, -25.8], // Back patio north
-    [16.8, 0, -25.8],  // Back patio south
+    [-5.5, 0, 17.5],   // Front door left (on brick porch)
+    [1.3, 0, 17.5],    // Front door right (on brick porch)
+    [-26.5, 0, 18.0],  // Front porch north corner
+    [25.8, 0, 18.0],   // Front porch south corner
+    [-24.0, 0, -22.2], // Back patio north
+    [14.5, 0, -22.2],  // Back patio south
   ];
 
   const planterFlowers = [];

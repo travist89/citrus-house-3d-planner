@@ -151,7 +151,7 @@ export function createCompass3D(THREE) {
   const compassGroup = new THREE.Group();
   compassGroup.name = 'GroundCompassRose';
   // Place in open backyard lawn centered between the brick walkway and the kidney-bean pool
-  compassGroup.position.set(13.8, 0.06, -38.0);
+  compassGroup.position.set(16.0, 0.06, -35.5);
 
   // Rotate compass rose so its local -Z (North needle) points to True North!
   // Local -Z rotated by rotY around Y points to (-sin(rotY), 0, -cos(rotY)).
@@ -294,7 +294,7 @@ export function createCompass3D(THREE) {
   arcGroup.name = 'SolarPathArc';
   arcGroup.visible = true;
 
-  const ARC_RADIUS = 72;
+  const ARC_RADIUS = 95;
   const arcPointsCount = 65;
   const arcPositions = new Float32Array(arcPointsCount * 3);
   const arcGeo = new THREE.BufferGeometry();
@@ -472,53 +472,54 @@ function buildVirtualHouseSolarShell(THREE) {
     }
   }
 
-  // 2. Full Ceiling / Roof Deck (y = 8.2..8.6) with REAL Galley Kitchen Skylight cutout!
-  // Skylight hole in Galley Kitchen: x in [-10.5, -6.5], z in [-10.5, -7.5]
+  // 2. Full Ceiling / Roof Deck (y = 8.2..8.6) matching 59.7' × 39.9' roof with Galley Kitchen skylight cutout!
+  // Skylight hole in Galley Kitchen: x in [-13.0, -9.4], z in [-10.25, -7.75]
   const roofY = WALL_HEIGHT + 0.2;
   const roofT = 0.4;
-  // Main house footprint: x = -24.5..25.5, z = -14.4..14.4 split around skylight hole
-  // Left of skylight (x = -24.5..-10.5, full z = -14.4..14.4)
-  addBox(-17.5, roofY, 0, 14.0, roofT, 28.8);
-  // Right of skylight (x = -6.5..25.5, full z = -14.4..14.4)
-  addBox(9.5, roofY, 0, 32.0, roofT, 28.8);
-  // Behind skylight (x = -10.5..-6.5, z = -14.4..-10.5)
-  addBox(-8.5, roofY, -12.45, 4.0, roofT, 3.9);
-  // In front of skylight (x = -10.5..-6.5, z = -7.5..14.4)
-  addBox(-8.5, roofY, 3.45, 4.0, roofT, 21.9);
+  // Main roof footprint: x = -30.35..29.35, z = -20.6..19.3 split around skylight hole
+  // Left of skylight (x = -30.35..-13.0, full z = -20.6..19.3)
+  addBox(-21.675, roofY, -0.65, 17.35, roofT, 39.9);
+  // Right of skylight (x = -9.4..29.35, full z = -20.6..19.3)
+  addBox(9.975, roofY, -0.65, 38.75, roofT, 39.9);
+  // Behind skylight (x = -13.0..-9.4, z = -20.6..-10.25)
+  addBox(-11.2, roofY, -15.425, 3.6, roofT, 10.35);
+  // In front of skylight (x = -13.0..-9.4, z = -7.75..19.3)
+  addBox(-11.2, roofY, 5.775, 3.6, roofT, 27.05);
 
-  // Laundry + Utility ½ Bath bump-out roof (x = -2.2..7.8, z = -17.8..-14.0)
-  addBox(2.8, roofY, -15.9, 10.0, roofT, 3.8);
+  // Laundry + Utility ½ Bath bump-out roof (x = -2.6..8.8, z = -17.8..-14.0)
+  addBox(3.1, roofY, -15.9, 11.4, roofT, 3.8);
 
-  // Front Plant Alcove Bay Window roof overhang (x = -19.2..-9.8, z = 14.0..16.5)
-  addBox(-14.5, roofY, 15.25, 9.4, roofT, 2.5);
+  // Front Plant Alcove Bay Window roof overhang (x = -22.7..-12.3, z = 14.0..16.4)
+  addBox(-17.5, roofY, 15.2, 10.4, roofT, 2.4);
 
-  // 3. Pitched Gable Roof Volume above ceiling (for accurate tall outdoor yard shadows on NNW side!)
+  // 3. Pitched Gable Roof Volume above ceiling (ridge centered at z = -0.65 across 39.9 ft roof)
   // Split around the kitchen skylight shaft so overhead skylight rays pass cleanly through
-  const ridgeH = 5.4;
-  // Two sloped roof planes (west slope + east slope) split around skylight
-  const slopeLen = 15.2;
-  const slopeAngle = Math.atan2(ridgeH, 14.2); // ~20.8° ranch gable pitch
+  const ridgeZ = -0.65;
+  const halfSpan = 19.95;
+  const ridgeH = 6.2;
+  const slopeLen = Math.hypot(halfSpan, ridgeH);
+  const slopeAngle = Math.atan2(ridgeH, halfSpan); // ~17.3° ranch gable pitch
   const addSlopeSection = (xMin, xMax, includeEastSlope = true) => {
     const spanX = xMax - xMin;
     const cx = (xMin + xMax) * 0.5;
     // West-facing slope (+Z)
     const wSlope = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.35, slopeLen), solidMat);
-    wSlope.position.set(cx, WALL_HEIGHT + ridgeH * 0.5, 7.1);
+    wSlope.position.set(cx, WALL_HEIGHT + ridgeH * 0.5, ridgeZ + halfSpan * 0.5);
     wSlope.rotation.x = slopeAngle;
     wSlope.castShadow = true;
     shell.add(wSlope);
     // East-facing slope (-Z)
     if (includeEastSlope) {
       const eSlope = new THREE.Mesh(new THREE.BoxGeometry(spanX, 0.35, slopeLen), solidMat);
-      eSlope.position.set(cx, WALL_HEIGHT + ridgeH * 0.5, -7.1);
+      eSlope.position.set(cx, WALL_HEIGHT + ridgeH * 0.5, ridgeZ - halfSpan * 0.5);
       eSlope.rotation.x = -slopeAngle;
       eSlope.castShadow = true;
       shell.add(eSlope);
     }
   };
-  addSlopeSection(-24.6, -10.5, true);
-  addSlopeSection(-10.5, -6.5, false); // keep east slope open over the Galley Kitchen skylight shaft
-  addSlopeSection(-6.5, 25.6, true);
+  addSlopeSection(-30.35, -13.0, true);
+  addSlopeSection(-13.0, -9.4, false); // keep east slope open over the Galley Kitchen skylight shaft
+  addSlopeSection(-9.4, 29.35, true);
 
   shell.updateMatrixWorld(true);
   return shell;
@@ -531,11 +532,11 @@ export function isPointInsideHouse(x, z) {
   const ux = x / HOUSE_SCALE;
   const uz = z / HOUSE_SCALE;
   // Main rectangle
-  if (ux >= -24 && ux <= 25 && uz >= -14 && uz <= 14) return true;
+  if (ux >= -29.4 && ux <= 28.4 && uz >= -14.0 && uz <= 14.0) return true;
   // Laundry + Utility ½ Bath bump-out
-  if (ux >= -2 && ux <= 7.5 && uz >= -17.5 && uz <= -14) return true;
+  if (ux >= -2.4 && ux <= 8.6 && uz >= -17.6 && uz <= -14.0) return true;
   // Front Plant Alcove Bay Window
-  if (ux >= -19 && ux <= -10 && uz >= 14 && uz <= 16.2) return true;
+  if (ux >= -22.5 && ux <= -12.5 && uz >= 14.0 && uz <= 16.2) return true;
   return false;
 }
 
@@ -548,12 +549,12 @@ export function isPointInsideHouse(x, z) {
  * indoor house plants and outdoor garden beds (e.g. tomatoes).
  */
 export function createSunExposureOverlay(THREE, getOccluderRoots) {
-  const MIN_X = -42;
-  const MAX_X = 52;
-  const MIN_Z = -66;
-  const MAX_Z = 42;
-  const COLS = 68; // ~1.38 ft resolution for crisp indoor window sunbeams & outdoor tree shadows
-  const ROWS = 76;
+  const MIN_X = -38;
+  const MAX_X = 64;
+  const MIN_Z = -92;
+  const MAX_Z = 40;
+  const COLS = 76; // ~1.34 ft resolution covering house, deeper backyard, ADU, and pool
+  const ROWS = 96;
 
   const virtualHouseShell = buildVirtualHouseSolarShell(THREE);
 
